@@ -4,22 +4,26 @@ ALIVE Presenter is free and open-source church presentation software. There are 
 
 Build a service schedule, check each item in Preview, then send it Live to a separate display. Present song lyrics, Scripture, PowerPoint and PDF slides, images, video and audio. Use countdowns and overlays, or show lyrics and chords on a separate stage display.
 
-## Download for Windows
+## Download
 
-| v1.0.1 for Windows 10 or 11 (64-bit) | File |
+Release **v1.0.1-hardening** (Windows and Linux x64):
+
+| Platform | File |
 | --- | --- |
-| Windows installer | [Download installer](https://github.com/andresjemzar-source/ALIVE-Presenter/releases/download/v1.0.1/ALIVE-Presenter-1.0.1-win-x64.exe) |
-| Portable ZIP | [Download portable ZIP](https://github.com/andresjemzar-source/ALIVE-Presenter/releases/download/v1.0.1/ALIVE-Presenter-1.0.1-Windows-x64-Portable.zip) |
-| SHA-256 checksums | [Download SHA256SUMS.txt](https://github.com/andresjemzar-source/ALIVE-Presenter/releases/download/v1.0.1/SHA256SUMS.txt) |
+| Windows 10 or 11 (64-bit) installer | [Download installer](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-win-x64.exe) |
+| Linux AppImage (portable) | [Download AppImage](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-linux-x86_64.AppImage) |
+| Linux .deb (Debian/Ubuntu) | [Download .deb](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-linux-amd64.deb) |
+| SHA-256 checksums | [Download SHA256SUMS.txt](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/SHA256SUMS.txt) |
 
 ### Install and set up projection
 
-1. Download the installer or ZIP. To verify the download, open PowerShell in your Downloads folder and run `Get-FileHash -Algorithm SHA256 .\ALIVE-Presenter-1.0.1-win-x64.exe`. For the ZIP, substitute its filename. Compare the result with `SHA256SUMS.txt`.
-2. Run the installer and follow its prompts. The installer is **unsigned**, so Windows SmartScreen may show an unknown publisher warning. If you trust the download and the checksum matches, you can choose **More info → Run anyway**, where Windows offers that option.
-3. For the portable version, extract the entire ZIP and open **ALIVE Presenter.exe** inside **win-unpacked**. Keep that folder together. This is a no-install package. User settings and library data still go to the Windows user profile.
-4. Connect your second display, select **Extend** in Windows, then choose the display in **Settings → Screens**. Select an item, check it in **Preview**, then choose **Go Live**. The offline operator guide is under **Settings → About**.
+**Windows:** run the installer and follow its prompts. The installer is **unsigned**, so Windows SmartScreen may show an unknown publisher warning. If the SHA-256 from `SHA256SUMS.txt` matches (PowerShell: `Get-FileHash -Algorithm SHA256 .\ALIVE-Presenter-1.0.1-win-x64.exe`), choose **More info → Run anyway**.
 
-Download updates manually from [GitHub Releases](https://github.com/andresjemzar-source/ALIVE-Presenter/releases).
+**Linux:** for the AppImage, make it executable and run it (`chmod +x ALIVE-Presenter-1.0.1-linux-x86_64.AppImage` then `./ALIVE-Presenter-1.0.1-linux-x86_64.AppImage`); no install needed. Or install the package: `sudo dpkg -i ALIVE-Presenter-1.0.1-linux-amd64.deb`.
+
+Connect your second display (**Extend** on Windows; your display manager's extend mode on Linux), then choose the display in **Settings → Screens**. Select an item, check it in **Preview**, then choose **Go Live**. The offline operator guide is under **Settings → About**, and the **?** button in the top bar opens help with a searchable shortcut table.
+
+Download updates manually from [GitHub Releases](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases).
 
 ## Screenshots
 
@@ -31,6 +35,12 @@ Download updates manually from [GitHub Releases](https://github.com/andresjemzar
 
 ![ALIVE Presenter projector window showing the live song slide](docs/screenshots/alive/projection.png)
 
+## What changed in v1.0.1-hardening
+
+The safety and clarity update: BLACK and LOGO cover the projector from anywhere (even with an editor open), **Volver atrás** in the LIVE header undoes a wrong send, double sends are deduplicated, and **Vaciar** always asks first. Lists work from the keyboard, the live tile is marked with a word and not colour alone, disabled buttons say why, and a failed Bible search or save now shows the cause with a Retry. The workspace gains remembered column sizes, live focus, a collapsible sound strip, and grouped Settings; the `?` button opens searchable help. [Read the v1.0.1-hardening release notes](docs/release-notes-v1.0.1-hardening.md).
+
+On Linux and Windows the in-window menu bar is gone (the top bar you see is the app's own); text fields still copy and paste as usual. On macOS the system menu bar remains.
+
 ## What changed in v1.0.1
 
 This update improves PowerPoint image rendering, timer placement and overlays, Preview and Live text contrast, display controls, and Simple Lyrics navigation. The PPTX fix passed automated checks on Windows. **Physical HDMI and projector verification remains pending.** [Read the v1.0.1 release notes](docs/release-notes-v1.0.1.md).
@@ -39,7 +49,7 @@ This update improves PowerPoint image rendering, timer placement and overlays, P
 
 Use Node.js 24 and run `npm ci` and `npm run dev`. Setup fetches Electron and the pinned Himnova media engine for your platform. From source, run `npm run typecheck`, `npm run lint` and `npm test` to check changes. The Windows packaging command is `npm run package:win`.
 
-See the [architecture guide](docs/knowledge/01-architecture.md) and [contribution guide](CONTRIBUTING.md). Report ALIVE Presenter issues in this repository. [Open an issue](https://github.com/andresjemzar-source/ALIVE-Presenter/issues).
+See the [architecture guide](docs/knowledge/01-architecture.md) and [contribution guide](CONTRIBUTING.md). Report ALIVE Presenter issues in this repository. [Open an issue](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/issues).
 
 ## License and attribution
 
