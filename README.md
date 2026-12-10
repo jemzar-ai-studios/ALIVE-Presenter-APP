@@ -1,8 +1,8 @@
 # ALIVE Presenter
 
-ALIVE Presenter is free and open-source church presentation software. There are no mandatory payments or subscriptions. It is an independent project based on [Himnova Live](https://github.com/NicolasAmorosi/himnova-live) by Nicolas Amorosi and its contributors.
+ALIVE Presenter is free and open-source church presentation software for Windows and Linux, built with church volunteers and smaller ministries in mind. Prepare an order of service, check the next item in **Preview**, then send it **Live** to the congregation’s display.
 
-Build a service schedule, check each item in Preview, then send it Live to a separate display. Present song lyrics, Scripture, PowerPoint and PDF slides, images, video and audio. Use countdowns and overlays, or show lyrics and chords on a separate stage display.
+Present worship lyrics, Scripture, PowerPoint and PDF slides, images, video, audio, and timers. Your library and schedules live on your computer, and the core presentation workflow works offline after setup. The project builds on [Himnova Live](https://github.com/NicolasAmorosi/himnova-live) by Nicolas Amorosi and its contributors.
 
 ## Download
 
@@ -27,17 +27,23 @@ Download updates manually from [GitHub Releases](https://github.com/jemzar-ai-st
 
 ## Screenshots
 
-**Operator workspace** with separate Preview and Live views using a sample song.
+These screenshots come from the packaged v1.0.1-hardening Linux application, using a demonstration Sunday service. The public-domain hymn is *Holy, Holy, Holy* by Reginald Heber. Scripture is from the World English Bible, and the sermon deck was prepared for this demonstration.
 
-![ALIVE Presenter operator workspace showing song lyrics staged in Preview and a different slide on Live](docs/screenshots/alive/operator.png)
+**In the booth.** The schedule is ready, the hymn’s opening lines are Live, and the next lines are selected in Preview. The operator can cover the projector with BLACK or LOGO and recover the previous item from the Live header.
 
-**Projector output** as seen by the audience.
+![Sunday service schedule with the next hymn lines in Preview and the opening lines Live](docs/screenshots/alive/operator.png)
 
-![ALIVE Presenter projector window showing the live song slide](docs/screenshots/alive/projection.png)
+**On the projector.** The congregation sees the same opening lines shown in the Live monitor.
+
+![The actual projector window showing warm-white hymn lyrics on a dark graphite background](docs/screenshots/alive/projection.png)
+
+**From Scripture to sermon.** Philippians 2:5 is still Live while the operator cues *The Mind of Christ* in Preview.
+
+![Philippians 2:5 on the Live monitor and a sermon title slide cued in Preview](docs/screenshots/alive/scripture-sermon.png)
 
 ## What changed in v1.0.1-hardening
 
-The safety and clarity update: BLACK and LOGO cover the projector from anywhere (even with an editor open), **Volver atrás** in the LIVE header undoes a wrong send, double sends are deduplicated, and **Vaciar** always asks first. Lists work from the keyboard, the live tile is marked with a word and not colour alone, disabled buttons say why, and a failed Bible search or save now shows the cause with a Retry. The workspace gains remembered column sizes, live focus, a collapsible sound strip, and grouped Settings; the `?` button opens searchable help. [Read the v1.0.1-hardening release notes](docs/release-notes-v1.0.1-hardening.md).
+Use BLACK or LOGO to cover the projector, including from an open editor. The B and L shortcuts pause while you type in a text field. **Back to previous** in the Live header restores the previous item, repeated sends of the same pending deck are ignored, and **Clear** asks before emptying the schedule. Lists support keyboard navigation, live items carry a LIVE label, and failed Bible searches and saves can be retried. The app remembers column sizes and offers Live focus, a collapsible sound strip, grouped Settings, and searchable help under **?**. [Read the v1.0.1-hardening release notes](docs/release-notes-v1.0.1-hardening.md).
 
 On Linux and Windows the in-window menu bar is gone (the top bar you see is the app's own); text fields still copy and paste as usual. On macOS the system menu bar remains.
 
