@@ -4,6 +4,12 @@ ALIVE Presenter is free and open-source church presentation software for Windows
 
 Present worship lyrics, Scripture, PowerPoint and PDF slides, images, video, audio, and timers. Your library and schedules live on your computer, and the core presentation workflow works offline after setup. The project builds on [Himnova Live](https://github.com/NicolasAmorosi/himnova-live) by Nicolas Amorosi and its contributors.
 
+## Launch film
+
+[![Download the ALIVE Presenter launch film](docs/screenshots/alive/launch-film.jpg)](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-launch-1080p.mp4)
+
+[Download MP4 (1080p, 52 seconds)](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-launch-1080p.mp4)
+
 ## Download
 
 Release **v1.0.1-hardening** (Windows and Linux x64):
