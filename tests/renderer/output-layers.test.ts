@@ -100,6 +100,22 @@ beforeEach(() => {
   store().setTransitionSettings("crossfade", 300);
 });
 
+test("T fades Scripture in both directions without changing Preview or fading a cover", () => {
+  store().setTransitionSettings("none", 0);
+  store().setBase({ kind: "bible", text: "Verse", reference: "John 3:16", versionLabel: "KJV" });
+  store().setOverlay("none");
+  const live = stage();
+  const preview = stage({ animate: false });
+  const fade = { kind: "transition", transition: { style: "crossfade", durationMs: 300 }, hold: null };
+  store().setLyricsHidden(true);
+  expect(live.push()).toMatchObject(fade);
+  expect(preview.push().kind).toBe("steady");
+  store().setLyricsHidden(false);
+  expect(live.push()).toMatchObject(fade);
+  overlay("black");
+  expect(live.push().kind).toBe("steady");
+});
+
 describe("a new video holds the picture on screen", () => {
   test("GO LIVE of a video over an image: two layers, held for the video's epoch with the image as the one leaving", () => {
     goImage(1);

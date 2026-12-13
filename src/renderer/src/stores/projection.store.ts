@@ -1088,8 +1088,11 @@ function selectPlates(state: ProjectionStoreState): ProjectionOutput["plates"] {
 export function selectOutput(state: ProjectionStoreState): ProjectionOutput {
   const songVideo = selectSongVideo(state);
   const timer = platesVisible(state) ? state.timerOverlay : null;
+  const textHidden = state.overlay === "none" &&
+    (state.base?.kind === "song" || state.base?.kind === "bible") && state.base.lyricsHidden;
   return {
     ...selectOutputWithoutUnderlay(state),
+    ...(textHidden ? { textHidden: true } : {}),
     ...(state.textContrast === "original" ? {} : { textContrast: state.textContrast }),
     videoUnderlay: selectVideoUnderlay(state),
     slideVideo: selectSlideVideo(state),

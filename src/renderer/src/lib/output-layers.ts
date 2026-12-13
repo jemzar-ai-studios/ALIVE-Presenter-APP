@@ -125,7 +125,12 @@ export function nextLayers(push: LayerPush): LayerStep {
   const enter = entryOf(output);
   const slideEntered =
     sameEpoch && enter !== null && enter.seq !== push.lastEnterSeq && top.output.kind === output.kind;
-  const layerTransition: LayerTransition | null = !sameEpoch ? output.transition : slideEntered ? enter : null;
+  // The same background stays under both pictures. The song video lives outside
+  // these layers, so hiding the words never restarts its decoder.
+  const textToggled = top.output.kind === output.kind && top.output.textHidden !== output.textHidden;
+  const layerTransition: LayerTransition | null = !sameEpoch
+    ? output.transition
+    : textToggled ? { style: "crossfade", durationMs: 300 } : slideEntered ? enter : null;
 
   // A new video waits for its first frame with the previous picture on, cut or fade (owner, 2026-11-12: never
   // black in between) — see the video hold in `OutputView`.

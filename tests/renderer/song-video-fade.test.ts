@@ -79,6 +79,25 @@ function goLiveSong(theme: SongTheme = VIDEO_THEME): void {
   store().setOverlay("none");
 }
 
+test("HIDE TEXT and SHOW TEXT fade over the same playing video", () => {
+  store().setTransitionSettings("none", 0);
+  goLiveSong();
+  render(selectOutput(store()));
+  const video = host.querySelector("[data-song-video] video");
+  expect(video).not.toBeNull();
+  for (const hidden of [true, false]) {
+    store().setLyricsHidden(hidden);
+    render(selectOutput(store()));
+    const layers = sceneLayers();
+    expect(layers).toHaveLength(2);
+    const words = layers[hidden ? 0 : 1] as HTMLElement;
+    expect(words.textContent).toContain("uno");
+    expect(words.style.animationName).toBe(hidden ? "wa-scene-fade-out" : "wa-scene-fade-in");
+    expect(words.style.animationDuration).toBe("300ms");
+    expect(host.querySelector("[data-song-video] video")).toBe(video);
+  }
+});
+
 test("a song's moving background stays under the outgoing song for the whole fade, and leaves with it", async () => {
   const poster = songBackgroundUrl(VIDEO_THEME)!;
   goLiveSong();

@@ -290,6 +290,8 @@ export type SongVideo = { url: string; epoch: number; fit: BackgroundFit; poster
 export type PreviewSongSurface = "preview" | "theme";
 
 export type ProjectionOutput = ProjectionOutputKind & {
+  /** HIDE TEXT is active on this song or passage. Blank slides alone do not trigger a fade. */
+  textHidden?: true;
   /** Native text contrast treatment. Never applied to slide/PDF/image/video pixels. */
   textContrast?: TextContrastMode;
   videoUnderlay: VideoUnderlay;
