@@ -3,6 +3,7 @@ import { useT } from "@renderer/lib/i18n/i18n-provider";
 import { Badge, EmptyState, Icon, IconButton, Tooltip } from "@renderer/components/ui";
 import { PanelBody, PanelHeader } from "@renderer/components/shared/panel";
 import { clearSchedule, removeScheduleItem } from "@renderer/lib/actions/remove-selected";
+import { ServiceCheckModal } from "./ServiceCheckModal";
 import { ConfirmModal } from "@renderer/components/shared/modal";
 import { useProgramStore } from "@renderer/stores/program.store";
 import { useLibraryStore } from "@renderer/stores/library.store";
@@ -118,6 +119,7 @@ export function SchedulePanel() {
    *  stray click on the foot-most icon a 5-second undo toast away from an
    *  empty service. The saved copy stays in «Saved schedules» either way,
    *  and `clearSchedule` still offers «Deshacer» as a second defence. */
+  const [checking, setChecking] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   function handleClear() {
     setConfirmClear(true);
@@ -333,6 +335,11 @@ export function SchedulePanel() {
               <Icon name="add" />
             </IconButton>
           </Tooltip>
+          <Tooltip content={t("checkService")}>
+            <IconButton aria-label={t("checkService")} disabled={!items.length} onClick={() => setChecking(true)} size="sm" variant="ghost">
+              <Icon name="check" />
+            </IconButton>
+          </Tooltip>
           <Tooltip content={t("schedule.moveUpHint")}>
             <IconButton
               aria-label={t("schedule.moveUp")}
@@ -382,6 +389,7 @@ export function SchedulePanel() {
           </Tooltip>
         </div>
       </div>
+      {checking ? <ServiceCheckModal close={() => setChecking(false)} /> : null}
       <ConfirmModal
         confirmLabel={t("schedule.clearConfirm")}
         danger

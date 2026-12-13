@@ -78,3 +78,15 @@ describe("«Más nuevo primero» = order added to the library", () => {
     expect(folderRow!.id).toBeLessThan(byId.get("nuevo")!.id);
   });
 });
+
+test("service inspection finds audio before the first deck preview without caching it or overriding manual unlink", () => {
+  const file = path.join(tmpDir, "Chorus.pptx");
+  const audio = path.join(tmpDir, "Chorus.mp3");
+  fs.writeFileSync(file, "presentation");
+  fs.writeFileSync(audio, "music");
+  const [deck] = media.upsertBatch([{ path: file, stat: fs.statSync(file) }], "ppt", true).assets;
+  expect(media.forService(deck!.id)?.linkedAudioPath).toBe(audio);
+  expect(media.getById(deck!.id)?.linkedAudioPath).toBeNull();
+  media.setLinkedAudio(deck!.id, null);
+  expect(media.forService(deck!.id)?.linkedAudioPath).toBeNull();
+});

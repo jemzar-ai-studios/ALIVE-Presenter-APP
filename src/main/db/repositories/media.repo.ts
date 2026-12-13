@@ -219,6 +219,16 @@ export class MediaRepo {
     return row ? { ...row, inLibrary: row.inLibrary === 1 } : null;
   }
 
+  /** A preflight must see a soundtrack even before the first Preview, but must
+   *  never write a guess back or silently replace an absent linked file. */
+  forService(id: number): MediaAsset | null {
+    const asset = this.getById(id);
+    if (asset?.kind !== "ppt" || asset.linkedAudioPath) return asset;
+    const row = this.db.select().from(mediaAssets).where(eq(mediaAssets.id, id)).get();
+    if (!row || row.linkedAudioManual || row.linkedAudioResolvedVersion === LINKED_AUDIO_RESOLVER_VERSION) return asset;
+    return { ...asset, linkedAudioPath: resolveLinkedAudio(asset.path) };
+  }
+
   getPathById(id: number): string | null {
     this.pathStatement ??= this.sqlite.prepare(`SELECT path FROM media_assets WHERE id = ?`);
     const row = this.pathStatement.get(id) as { path: string } | undefined;

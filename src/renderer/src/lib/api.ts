@@ -132,6 +132,7 @@ export const api = {
     load: (id: number) => invoke("programs:load", { id }),
     /** Read-only: use this anywhere the operator is looking at a program
      *  rather than opening one. `load` adopts it in main. */
+    check: (items: ProgramUpsert["items"]) => invoke("programs:check", items),
     peek: (id: number) => invoke("programs:peek", { id }),
     save: (input: ProgramUpsert) => invoke("programs:save", input),
     delete: (id: number) => invoke("programs:delete", { id }),

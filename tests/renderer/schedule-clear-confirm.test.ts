@@ -131,3 +131,23 @@ test("clearing with unsaved changes still asks (and cancel keeps the rows)", asy
   expect(useProgramStore.getState().items).toHaveLength(2);
   expect(buttonByText(document.body, "Sí, vaciar"), "the confirmation button").toBeDefined();
 });
+
+test("late readiness results cannot replace the inventory of a changed service", async () => {
+  const { api } = await import("@renderer/lib/api");
+  type Results = Awaited<ReturnType<typeof api.programs.check>>;
+  let finish!: (checks: Results) => void;
+  const pending = new Promise<Results>((resolve) => { finish = resolve; });
+  const file = { role: "media", rows: [1], assetId: 1, state: "verified" } as const;
+  const check = vi.spyOn(api.programs, "check").mockReturnValueOnce(pending)
+    .mockResolvedValue([{ ...file, rows: [1], path: "new.png" }]);
+  try {
+    const host = mountPanel();
+    await act(async () => { buttonByLabel(host, "Revisar servicio")!.click(); await Promise.resolve(); });
+    await act(async () => { useProgramStore.setState({ items: [row(3, 4)] }); await Promise.resolve(); });
+    expect(document.body.textContent).toContain("new.png");
+    expect(document.body.querySelector(".text-success-ink")?.textContent).toBe("Verificado");
+    await act(async () => { finish([{ ...file, rows: [1], path: "old.png" }]); await pending; });
+    expect(document.body.textContent).not.toContain("old.png");
+    expect(document.body.textContent).toContain("new.png");
+  } finally { check.mockRestore(); }
+});

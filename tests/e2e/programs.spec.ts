@@ -343,3 +343,31 @@ test("quitting with an edited saved program offers «Guardar y salir», and the 
   await again.control.getByRole("button", { name: "Administrar programas" }).click();
   await expect(manager(again).getByText("2 elementos")).toBeVisible();
 });
+
+test("readiness lists only current files, rechecks disk and never opens a public output", async ({ app }) => {
+  const fs = await import("node:fs");
+  const path = app.profile + "/service-photo.png";
+  fs.copyFileSync(fixture("photo.png"), path);
+  await app.addMedia("video", "clip.mp4");
+  await app.answerOpenDialog(path);
+  await scheduleSection(app).getByRole("button", { name: "Agregar medios" }).click();
+  await expect(rows(app)).toHaveCount(1);
+  await scheduleSection(app).getByRole("button", { name: "Revisar servicio" }).click({ timeout: 3000 });
+  const report = app.control.getByRole("dialog");
+  await expect(report).toContainText(path);
+  await expect(report).not.toContainText("clip.mp4");
+  await expect(report).toContainText("Verificado");
+  await expect(report).toContainText("Sin probar");
+  expect(app.hasProjector()).toBe(false);
+  fs.unlinkSync(path);
+  await report.getByRole("button", { name: "Volver a revisar" }).click();
+  await expect(report.getByRole("button", { name: "Relocalizar", exact: false })).toBeVisible();
+  await expect(report).toContainText("Falló");
+  await app.answerOpenDialog(fixture("photo.png"));
+  await report.getByRole("button", { name: "Relocalizar", exact: false }).click();
+  await expect(report).toContainText(fixture("photo.png"));
+  await expect(report).not.toContainText(path);
+  await report.getByRole("button", { name: /Identificar/ }).click();
+  await expect(app.control.getByRole("tab", { name: "Pantallas" })).toHaveAttribute("aria-selected", "true");
+  expect(app.hasProjector()).toBe(false);
+});

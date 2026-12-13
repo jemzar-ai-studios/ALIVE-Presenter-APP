@@ -3,7 +3,7 @@ import { sectionsIn, songDeckSlides, splitSection } from "@shared/song-text";
 import { t } from "@renderer/lib/i18n/i18n-provider";
 import { useSettingsStore } from "@renderer/stores/settings.store";
 import {
-  DEFAULT_SONG_THEME,
+  effectiveSongTheme,
   songFooterLines,
   type ResolvedSong,
   type Song,
@@ -80,8 +80,7 @@ export function themeForSong(
   themes: readonly SongThemeRow[],
   defaultThemeId: number | null = useSettingsStore.getState().settings["songs.defaultThemeId"],
 ): SongTheme {
-  const pick = (id: number | null) => themes.find((theme) => theme.id === id);
-  return (pick(song.themeId) ?? pick(defaultThemeId) ?? themes[0])?.style ?? DEFAULT_SONG_THEME;
+  return effectiveSongTheme(song, themes, defaultThemeId);
 }
 
 /** The church's licence, from Settings ▸ Songs. */

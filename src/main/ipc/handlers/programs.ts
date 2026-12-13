@@ -1,3 +1,8 @@
+import { checkService } from "../../services/service-check";
+import { getMediaRepo, getSettingsRepo, getUtilityRepo, getOverlaysRepo, getSongsRepo } from "../../services/repos";
+import { isCurrentDeck } from "../../db/repositories/slides.repo";
+import { effectiveSongTheme, type SongBackground } from "@shared/types/song";
+import { isTimerOverlay } from "@shared/types/utility";
 import type { Handlers } from "../register";
 import { getDbHandle, getProgramsRepo, getSlidesRepo } from "../../services/repos";
 import { writeDurably } from "../../db/client";
@@ -38,6 +43,7 @@ function adoptProgram(program: ProgramDTO): ProgramDTO {
 
 export const programsHandlers: Pick<
   Handlers,
+  | "programs:check"
   | "programs:list"
   | "programs:load"
   | "programs:peek"
@@ -49,6 +55,37 @@ export const programsHandlers: Pick<
   | "programs:setFavorite"
   | "programs:reorder"
 > = {
+  "programs:check": (items) => {
+    const settings = getSettingsRepo();
+    const themes = getSongsRepo().listThemes();
+    const asset = (bg: SongBackground) => "assetId" in bg ? bg.assetId : null;
+    return checkService(items, {
+      media: (id) => getMediaRepo().forService(id),
+      deck: (id) => {
+        const deck = getSlidesRepo().findDeckByAsset(id);
+        return deck && {
+          current: isCurrentDeck(deck) && deck.status === "ready" && deck.slideCount > 0,
+          path: deck.sourcePath, size: deck.sourceSizeBytes, mtime: deck.sourceMtimeMs,
+        };
+      },
+      song: (id) => {
+        const song = getSongsRepo().get(id);
+        return song && {
+          file: song.file,
+          background: asset(effectiveSongTheme(song, themes, settings.get("songs.defaultThemeId")).background),
+        };
+      },
+      scripture: asset(settings.get("bible.style").background),
+      utility: (id) => {
+        const scene = getUtilityRepo().get(id);
+        return scene && { background: isTimerOverlay(scene) ? null : asset(scene.style.background) };
+      },
+      plate: (id) => {
+        const plate = getOverlaysRepo().get(id);
+        return plate && { background: plate.imageAssetId };
+      },
+    });
+  },
   "programs:list": () => getProgramsRepo().list(),
   "programs:load": ({ id }) => adoptProgram(getProgramsRepo().load(id)),
   // Deliberately NOT `adoptProgram`: the programs modal opens its preview

@@ -343,3 +343,8 @@ export function songFooterLines(
   ].filter(Boolean);
   return [first.join(" · "), second.join(" · ")].filter((line) => line !== "");
 }
+
+export function effectiveSongTheme(song: Pick<Song, "themeId">, themes: readonly SongThemeRow[], defaultThemeId: number | null): SongTheme {
+  const pick = (id: number | null) => themes.find((theme) => theme.id === id);
+  return (pick(song.themeId) ?? pick(defaultThemeId) ?? themes[0])?.style ?? DEFAULT_SONG_THEME;
+}

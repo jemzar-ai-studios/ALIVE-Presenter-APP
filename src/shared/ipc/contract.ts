@@ -307,6 +307,7 @@ export type IpcContract = {
    *  shows its items, and doing that through
    *  `programs:load` silently handed the open service's eviction pins
    *  to a program the operator had only glanced at. */
+  "programs:check": { req: ProgramUpsert["items"]; res: import("../service-check").ServiceCheck[] };
   "programs:peek": { req: { id: number }; res: ProgramDTO };
   "programs:save": { req: ProgramUpsert; res: ProgramSummary };
   "programs:delete": { req: { id: number }; res: void };
