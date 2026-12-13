@@ -22,6 +22,7 @@ export type StageControls = {
     | "stage.clockFormat"
     | "stage.chords"
     | "stage.videoMotion"
+    | "monitors.lowPower"
     | "stage.warnMs"
     | "stage.alertMs"
     | "ui.locale"
@@ -187,7 +188,7 @@ export function stageOutputFor(
     current: words ? stageWords(current, sizes.current) : current,
     next: words && next ? stageWords(next, sizes.next) : next,
     videoStill: { posterUrl, videoUrl: base?.kind === "video" ? base.url : null },
-    videoMotion: settings["stage.videoMotion"],
+    videoMotion: settings["stage.videoMotion"] && (!settings["monitors.lowPower"] || layout === "projector"),
     countdown,
     message: controls.message,
     layout,

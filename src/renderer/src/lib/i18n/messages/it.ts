@@ -14,6 +14,10 @@ const it: Messages = {
   toggleText: "Nascondi o mostra testo o versetti",
   hideText: "NASCONDI TESTO",
   showText: "MOSTRA TESTO",
+  lowPower: "Basso consumo",
+  lowPowerDesc: "Video fermo sul monitor In onda e sul palco. Proiettore, copie e anteprima non cambiano. Disattiva per ripristinare le preferenze.",
+  sharedSong: "Il salvataggio modifica {count, plural, one {# scaletta salvata} other {# scalette salvate}}. Duplica prima di creare una variante.",
+  usageUnknown: "Impossibile verificare le scalette salvate.",
   layout: { liveFocus: "Focus live", resizeColumns: "Ridimensiona colonne" },
   help: {
     title: "Aiuto",

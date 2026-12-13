@@ -31,6 +31,7 @@ function StageOptionsGroup({ mirror }: { mirror: boolean }) {
   const t = useT();
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
+  const suppressMotion = settings["monitors.lowPower"] && !mirror && settings["stage.layout"] !== "projector";
   const defaults = t("stage.defaultPhrases");
   const stored = settings["stage.phrases"];
   const [phrases, setPhrases] = useState((stored ?? defaults.split("\n")).join("\n"));
@@ -49,9 +50,10 @@ function StageOptionsGroup({ mirror }: { mirror: boolean }) {
 
   return (
     <FieldGroup description={mirror ? undefined : t("settings.screens.stageGroupDesc")} title={t("settings.screens.stageGroup")}>
-      <FieldRow description={t("settings.screens.videoMotionDesc")} label={t("settings.screens.videoMotion")}>
+      <FieldRow description={t(suppressMotion ? "lowPowerDesc" : "settings.screens.videoMotionDesc")} label={t("settings.screens.videoMotion")}>
         <Switch
-          checked={settings["stage.videoMotion"]}
+          checked={!suppressMotion && settings["stage.videoMotion"]}
+          disabled={suppressMotion}
           onChange={(e) => void update({ "stage.videoMotion": e.target.checked })}
         />
       </FieldRow>

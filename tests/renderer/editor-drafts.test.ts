@@ -75,7 +75,7 @@ beforeEach(() => {
   (window as unknown as { worship: unknown }).worship = {
     invoke: (channel: string, req: unknown) => {
       h.calls.push({ channel, req });
-      return Promise.resolve({ ok: true, data: channel === "editors:loadDrafts" ? h.drafts : null });
+      return Promise.resolve({ ok: true, data: channel === "editors:loadDrafts" ? h.drafts : channel === "song:usages" ? [] : null });
     },
     on: () => () => undefined,
   };

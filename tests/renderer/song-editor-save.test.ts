@@ -67,7 +67,7 @@ beforeEach(() => {
     }
   };
   (window as unknown as { worship: unknown }).worship = {
-    invoke: () => Promise.resolve({ ok: true, data: null }),
+    invoke: (channel: string) => Promise.resolve({ ok: true, data: channel === "song:usages" ? [] : null }),
     on: () => () => undefined,
   };
   useSongStore.setState({ songs: [SONG], themes: [] });

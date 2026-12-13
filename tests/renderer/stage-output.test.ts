@@ -317,3 +317,10 @@ test("hidden Scripture keeps the backdrop and musician cues, while mirrors follo
   liveSong(1);
   expect(selectOutput(useProjectionStore.getState())).toMatchObject({ lines: ["uno"] });
 });
+
+test("low power leaves projector copies in motion and suppresses regular stage playback", () => {
+  const settings = { ...DEFAULT_SETTINGS, "monitors.lowPower": true };
+  expect(stage(NO_CURSOR, null, { ...NO_CONTROLS, settings }).videoMotion).toBe(false);
+  expect(stage(NO_CURSOR, null, { ...NO_CONTROLS, settings: { ...settings, "stage.mirror": true } }).videoMotion).toBe(true);
+  expect(stage(NO_CURSOR, null, { ...NO_CONTROLS, settings: { ...settings, "stage.layout": "projector" } }).videoMotion).toBe(true);
+});

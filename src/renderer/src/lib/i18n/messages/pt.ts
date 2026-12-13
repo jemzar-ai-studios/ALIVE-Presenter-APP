@@ -14,6 +14,10 @@ const pt: Messages = {
   toggleText: "Ocultar ou mostrar letra ou versículos",
   hideText: "OCULTAR TEXTO",
   showText: "MOSTRAR TEXTO",
+  lowPower: "Baixo consumo",
+  lowPowerDesc: "Vídeo parado no monitor Ao vivo e no palco. Projetor, cópias e Preview não mudam. Desative para restaurar os ajustes.",
+  sharedSong: "Salvar altera {count, plural, one {# roteiro salvo} other {# roteiros salvos}}. Duplique antes de criar outra versão.",
+  usageUnknown: "Não foi possível verificar os roteiros salvos.",
   layout: { liveFocus: "Foco ao vivo", resizeColumns: "Redimensionar colunas" },
   help: {
     title: "Ajuda",

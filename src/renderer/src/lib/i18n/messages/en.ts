@@ -14,6 +14,10 @@ const en: Messages = {
   toggleText: "Hide or show song or Bible text",
   hideText: "HIDE TEXT",
   showText: "SHOW TEXT",
+  lowPower: "Low power",
+  lowPowerDesc: "Still video on the Live monitor and regular stage. Audience, projector copies and Preview stay unchanged. Turn off to restore your settings.",
+  sharedSong: "Saving changes {count, plural, one {# saved schedule} other {# saved schedules}}. Duplicate first for a separate arrangement.",
+  usageUnknown: "Could not check saved schedules.",
   layout: { liveFocus: "Live focus", resizeColumns: "Resize columns" },
   help: {
     title: "Help",

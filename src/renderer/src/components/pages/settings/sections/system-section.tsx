@@ -29,6 +29,9 @@ export function SystemSection() {
   const theme = useSettingsStore((s) => s.settings["ui.theme"]);
   const locale = useSettingsStore((s) => s.settings["ui.locale"]);
   const defaultFolders = useSettingsStore((s) => s.settings["files.defaultFolders"]);
+  const lowPower = useSettingsStore((s) => s.settings["monitors.lowPower"]);
+  const stageMotion = useSettingsStore((s) => s.settings["stage.videoMotion"]);
+  const stageCopy = useSettingsStore((s) => s.settings["stage.mirror"] || s.settings["stage.layout"] === "projector");
   const liveVideoMotion = useSettingsStore((s) => s.settings["monitors.liveVideoMotion"]);
   const updateSettings = useSettingsStore((s) => s.update);
 
@@ -91,16 +94,28 @@ export function SystemSection() {
       </FieldGroup>
 
       <FieldGroup title={t("settings.groups.performance")}>
+        <FieldRow label={t("lowPower")} description={t("lowPowerDesc")}>
+          <Switch checked={lowPower} onChange={(e) => void updateSettings({ "monitors.lowPower": e.target.checked })} />
+        </FieldRow>
+        <FieldRow label={t("settings.screens.videoMotion")} description={t("settings.screens.videoMotionDesc")}>
+          <Switch checked={stageMotion && (!lowPower || stageCopy)} disabled={lowPower && !stageCopy}
+            onChange={(e) => void updateSettings({ "stage.videoMotion": e.target.checked })} />
+        </FieldRow>
         <FieldRow
           description={t("settings.liveVideoMotionDesc")}
           help={t("settings.liveVideoMotionHelp")}
           label={t("settings.liveVideoMotion")}
         >
           <Switch
-            checked={liveVideoMotion}
+            checked={liveVideoMotion && !lowPower}
+            disabled={lowPower}
             onChange={(e) => void updateSettings({ "monitors.liveVideoMotion": e.target.checked })}
           />
         </FieldRow>
+      </FieldGroup>
+
+      <FieldGroup title={t("settings.groups.diagnostics")}>
+        <PerformanceDiagnostics />
       </FieldGroup>
 
       {/* One row per kind, in `ASSET_KINDS` order, so this group cannot fall
@@ -132,12 +147,6 @@ export function SystemSection() {
             </FieldRow>
           );
         })}
-      </FieldGroup>
-
-      {/* What describes the machine rather than sets a preference, last on the
-          page (owner, 2026-11-05: «dejalo donde está pero al fondo»). */}
-      <FieldGroup title={t("settings.groups.diagnostics")}>
-        <PerformanceDiagnostics />
       </FieldGroup>
     </div>
   );

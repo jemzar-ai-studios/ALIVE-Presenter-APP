@@ -936,3 +936,21 @@ test("deleting the default theme while a song in it is live re-dresses the proje
   await expect(await openSongSettings()).toHaveText(/Clásico/);
   expect((await app.invoke<Record<string, unknown>>("settings:get"))["songs.defaultThemeId"]).toBeNull();
 });
+
+test("shared song counts distinct saved schedules and offers Duplicate without blocking Save", async ({ app }) => {
+  await createSong(app, "Compartida", GRACIA);
+  const [song] = await app.invoke<{ id: number }[]>("song:list");
+  const row = { kind: "song", songId: song!.id, title: null };
+  for (const name of ["Domingo", "Jueves"]) await app.invoke("programs:save", { name, items: [row, row] });
+  await songRows(app).first().click();
+  await tab(app).getByRole("button", { name: "Editar canción" }).click();
+  const editor = dialog(app);
+  await expect(editor.getByText(/2 programas guardados/)).toBeVisible({ timeout: 3000 });
+  await editor.getByRole("textbox", { name: "Título" }).fill("Actualizada");
+  await editor.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(toast(app, "Se guardó «Actualizada»")).toBeVisible();
+  await editor.getByRole("button", { name: "Duplicar", exact: true }).click();
+  await expect(editor.getByRole("textbox", { name: "Título" })).toHaveValue("Actualizada (copia)");
+  await expect(editor.getByText(/2 programas guardados/)).toHaveCount(0);
+  expect(await app.invoke("song:usages", { id: song!.id })).toHaveLength(2);
+});

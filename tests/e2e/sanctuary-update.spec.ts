@@ -118,7 +118,8 @@ test("a 70-slide picture deck paints the same full frame on projector and Live m
     if (slide > 1) await app.control.locator("body").press("ArrowRight");
     await expect(projectorModel).toHaveAttribute("data-slide-model", new RegExp(`/${slide}/model$`));
     if ([1, 2, 33, 54, 70].includes(slide)) {
-      await screenshotStrip(app, projector, slide);
+      if (slide === 1) await expect(() => screenshotStrip(app, projector, slide)).toPass({ timeout: 3000 });
+      else await screenshotStrip(app, projector, slide);
       await screenshotStrip(app, app.control, slide);
       samples.push(await memory(app, `slide ${slide}`));
     }

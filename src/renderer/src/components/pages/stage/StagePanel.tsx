@@ -232,7 +232,7 @@ function MonitorSection() {
   const stageId = useSettingsStore((s) => s.settings["stage.displayId"]);
   const choice = useSettingsStore((s) => s.settings["stage.layout"]);
   // The projector's reports only when the monitor plays videos: otherwise ~4 a second re-rendered it for nothing.
-  const moving = useSettingsStore((s) => s.settings["monitors.liveVideoMotion"] && s.settings["stage.videoMotion"]);
+  const moving = useSettingsStore((s) => !s.settings["monitors.lowPower"] && s.settings["monitors.liveVideoMotion"] && s.settings["stage.videoMotion"]);
   const video = useProjectionStore((s) => (moving ? (s.mediaStatus[VIDEO_STATUS_KEY] ?? null) : null));
   const slideVideo = useProjectionStore((s) => (moving ? (s.mediaStatus[SLIDE_VIDEO_STATUS_KEY] ?? null) : null));
   const media = useMemo(() => ({ video, slideVideo }), [video, slideVideo]);

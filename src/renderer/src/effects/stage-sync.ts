@@ -84,6 +84,7 @@ export function startStageSync(): () => void {
       settings["stage.clockFormat"],
       settings["stage.chords"],
       settings["stage.videoMotion"],
+      settings["monitors.lowPower"],
       settings["stage.warnMs"],
       settings["stage.alertMs"],
       screenAspect,

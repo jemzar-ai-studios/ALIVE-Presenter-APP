@@ -198,6 +198,7 @@ export type SettingsMap = {
    *  full-screen one and a slide's). Off, it shows the video's thumbnail and
    *  the control window decodes nothing — the projector is never affected. */
   "monitors.liveVideoMotion": boolean;
+  "monitors.lowPower": boolean;
   /** The face a `.pptx` drawn from its model falls back to when it names one
    *  this machine lacks (after its metric twins); `null` is the operating
    *  system's own sans-serif. One for every face, serif or not (owner,
@@ -367,6 +368,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   "slides.fallbackFont": null,
   "slides.transitions": true,
   "monitors.liveVideoMotion": true,
+  "monitors.lowPower": false,
   "library.linkedFolders": { video: [], image: [], audio: [], ppt: [] },
   "library.activeView": { video: "recent", image: "recent", audio: "recent", ppt: "recent" },
   "library.sort": { video: "name-asc", image: "name-asc", audio: "name-asc", ppt: "name-asc" },
@@ -537,6 +539,7 @@ export const SETTINGS_VALIDATORS: Record<keyof SettingsMap, (value: unknown) => 
   "slides.fallbackFont": isNullOr(isOneOf(SLIDE_FALLBACK_FONTS)),
   "slides.transitions": isBoolean,
   "monitors.liveVideoMotion": isBoolean,
+  "monitors.lowPower": isBoolean,
   "library.linkedFolders": isRecordOfKinds(isStringArray),
   "library.activeView": isRecordOfKinds(isString),
   "library.sort": isRecordOfKinds(isOneOf(MEDIA_SORT_ORDERS)),

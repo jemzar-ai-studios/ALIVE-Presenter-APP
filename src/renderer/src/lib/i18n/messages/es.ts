@@ -15,6 +15,10 @@ const es = {
   toggleText: "Ocultar o mostrar letra o versículos",
   hideText: "OCULTAR TEXTO",
   showText: "MOSTRAR TEXTO",
+  lowPower: "Bajo consumo",
+  lowPowerDesc: "Video fijo en el monitor EN VIVO y el escenario. No cambia el proyector, sus copias ni PREVIEW. Apagalo para restaurar tus ajustes.",
+  sharedSong: "Guardar modifica {count, plural, one {# programa guardado} other {# programas guardados}}. Duplicá primero para hacer otra versión.",
+  usageUnknown: "No se pudieron comprobar los programas guardados.",
   layout: { liveFocus: "Foco en vivo", resizeColumns: "Redimensionar columnas" },
   help: {
     title: "Ayuda",

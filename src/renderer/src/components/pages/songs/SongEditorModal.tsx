@@ -19,6 +19,7 @@ import {
   Title,
   type MenuOption,
 } from "@renderer/components/ui";
+import { api } from "@renderer/lib/api";
 import { toast } from "@renderer/lib/toast";
 import { useSettledSongFit } from "@renderer/lib/song-fit";
 import { footerAt, slideLines, slideTranslation, songOutputFor } from "@renderer/lib/song-output";
@@ -87,6 +88,16 @@ export function SongEditorModal({ onOpenChange, onSaved, open, songId }: SongEdi
   const defaultThemeId = useSettingsStore((s) => s.settings["songs.defaultThemeId"]);
   const license = useSettingsStore((s) => s.settings["songs.ccliLicense"]);
   const [currentId, setCurrentId] = useState<number | null>(songId);
+  const [usage, setUsage] = useState<{ id: number; count: number | null } | null>(null);
+  useEffect(() => {
+    if (!open || currentId === null) return;
+    let active = true;
+    void api.songs.usages(currentId).then(
+      (rows) => { if (active) setUsage({ id: currentId, count: rows.length }); },
+      () => { if (active) setUsage({ id: currentId, count: null }); },
+    );
+    return () => { active = false; };
+  }, [open, currentId]);
   const [draft, setDraft] = useState<SongDraft>(emptySongDraft);
   const [baseline, setBaseline] = useState<SongDraft>(emptySongDraft);
   /** The slide chosen with a click, 1-based. */
@@ -487,6 +498,16 @@ export function SongEditorModal({ onOpenChange, onSaved, open, songId }: SongEdi
         title={t("songs.tab")}
       >
         <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-2 p-6">
+          {usage && usage.id === currentId && usage.count !== 0 ? (
+            <Callout className="py-2" role="status" tone="warning">
+              <div className="flex items-center justify-between gap-3">
+                <span>{usage.count === null ? t("usageUnknown") : t("sharedSong", { count: usage.count })}</span>
+                <Button disabled={saving} variant="outline" onClick={() => leaveEditing(() => void handleDuplicate())}>
+                  {t("common.duplicate")}
+                </Button>
+              </div>
+            </Callout>
+          ) : null}
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <Tabs

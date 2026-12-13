@@ -71,7 +71,7 @@ export function LiveMonitor() {
   // The monitor's own copy of the live video, or a still of it (`useLiveVideoPoster`,
   // fetched only with the setting off). Local to this
   // monitor on purpose: `selectOutput` is what the projector reads.
-  const videoMotion = useSettingsStore((s) => s.settings["monitors.liveVideoMotion"]);
+  const videoMotion = useSettingsStore((s) => !s.settings["monitors.lowPower"] && s.settings["monitors.liveVideoMotion"]);
   const liveVideoAssetId = useProjectionStore((s) => (s.base?.kind === "video" ? s.base.assetId : null));
   const liveVideoUrl = useProjectionStore((s) => (s.base?.kind === "video" ? s.base.url : null));
   const posterUrl = useLiveVideoPoster(videoMotion ? null : liveVideoAssetId);

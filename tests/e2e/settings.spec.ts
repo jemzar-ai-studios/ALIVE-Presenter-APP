@@ -344,3 +344,27 @@ test("a colour palette takes the focus when it opens: Esc closes only the palett
   await app.control.keyboard.press("Tab");
   expect(await focusInPalette()).toBe(true);
 });
+
+test("low power suppresses the Live decoder, preserves audience playback and restores mixed preferences after restart", async ({ app }) => {
+  await app.addMedia("video", "clip.mp4");
+  const settings = await openSettings(app, "Sistema");
+  const low = settings.getByRole("switch", { name: "Bajo consumo" });
+  await expect(low).toBeVisible({ timeout: 3000 });
+  await settings.getByRole("switch", { name: "Videos en el escenario" }).click();
+  await low.click();
+  await expect(settings.getByRole("switch", { name: /Video en movimiento/ })).toBeDisabled();
+  await closeSettings(settings);
+  await app.quit();
+  const again = await relaunch(app);
+  await again.previewFile("Videos", "clip");
+  await again.goLive();
+  const projector = await again.projector();
+  await expect.poll(async () => (await videoStates(projector))[0]?.currentTime ?? 0).toBeGreaterThan(0.5);
+  await expect(again.liveColumn().locator("video")).toHaveCount(0);
+  const system = await openSettings(again, "Sistema");
+  await system.getByRole("switch", { name: "Bajo consumo" }).click();
+  await expect(system.getByRole("switch", { name: /Video en movimiento/ })).toBeChecked();
+  await expect(system.getByRole("switch", { name: "Videos en el escenario" })).not.toBeChecked();
+  await closeSettings(system);
+  await expect(again.liveColumn().locator("video")).toHaveCount(1);
+});
