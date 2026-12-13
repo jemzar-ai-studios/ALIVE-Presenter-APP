@@ -112,3 +112,31 @@ test("a failed text search says so, with the cause and a Retry that recovers", a
   await vi.waitFor(() => expect(host.textContent).toContain("Porque de tal manera"), { timeout: 4000, interval: 50 });
   expect(host.textContent).not.toContain("La búsqueda falló");
 });
+
+test("a superseded reference stays quiet but a missing verse still warns", async () => {
+  const { api } = await import("@renderer/lib/api");
+  const { useToastStore } = await import("@renderer/stores/toast.store");
+  const host = mount();
+  const input = host.querySelector("input")!;
+  const choose = async (ref: string) => {
+    setInputValue(input, ref);
+    await act(async () => {
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await Promise.resolve();
+    });
+  };
+  let finish!: (verses: typeof VERSE[]) => void;
+  const pending = new Promise<typeof VERSE[]>((resolve) => { finish = resolve; });
+  const chapter = vi.spyOn(api.bible, "chapter").mockReturnValueOnce(pending);
+  const warnings = () => useToastStore.getState().toasts.filter((t) => t.message === "Ese pasaje no está en esta versión");
+  try {
+    await choose("Juan 3:16");
+    expect(chapter).toHaveBeenCalledTimes(1);
+    await choose("Juan 3:16");
+    expect(usePreviewStore.getState().target).toMatchObject({ kind: "verse", verseIndex: 0 });
+    await act(async () => { finish([VERSE]); await pending; });
+    expect(warnings()).toHaveLength(0);
+    await choose("Juan 3:17");
+    expect(warnings()).toHaveLength(1);
+  } finally { chapter.mockRestore(); }
+});

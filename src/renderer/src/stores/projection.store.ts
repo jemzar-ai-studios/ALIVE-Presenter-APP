@@ -436,6 +436,18 @@ function freshSlideVideo(epoch: number): {
   };
 }
 
+/** Within one song or chapter, the latest HIDE/SHOW choice wins even over a saved Previous snapshot. */
+function keepTextVisibility(current: BaseContent | null, next: BaseContent | null): BaseContent | null {
+  const sameChapter = current?.kind === "bible" && next?.kind === "bible" &&
+    current.source?.bibleBookId != null && current.source.chapter != null &&
+    current.source.bibleBookId === next.source?.bibleBookId && current.source.chapter === next.source.chapter;
+  const sameSong = current?.kind === "song" && next?.kind === "song" && current.songId === next.songId;
+  if ((sameChapter || sameSong) && !!current.lyricsHidden !== !!next.lyricsHidden) {
+    return { ...next, lyricsHidden: !!current.lyricsHidden };
+  }
+  return next;
+}
+
 /** Whether two bases are the same thing on air, for the way-back snapshot:
   *  a deck advancing slides, a song moving verses or the engine re-pointing a
   *  video's url are the same content wearing a new position — replacing them
@@ -523,15 +535,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
 
     setBase: (base, liveBible = null) =>
       set((state) => {
-        // Hidden words belong to one song or one chapter, never the next presentation.
-        const previous = state.base;
-        if (previous?.kind === "bible" && base?.kind === "bible" && previous.lyricsHidden &&
-            previous.source?.bibleBookId != null && previous.source.chapter != null &&
-            previous.source.bibleBookId === base.source?.bibleBookId && previous.source.chapter === base.source.chapter) {
-          base = { ...base, lyricsHidden: true };
-        } else if (previous?.kind === "song" && base?.kind === "song" && previous.songId === base.songId && previous.lyricsHidden) {
-          base = { ...base, lyricsHidden: true };
-        }
+        base = keepTextVisibility(state.base, base);
         const next = {
           base,
           liveBible: base?.kind === "bible" ? liveBible : null,
@@ -570,7 +574,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
       const currentDeck = deckOf(state);
       set((s) => {
         const base = {
-          base: target,
+          base: keepTextVisibility(s.base, target),
           videoPaused: false,
           videoLoopOverride: null,
           videoVolume: defaultMediaVolume(),

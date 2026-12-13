@@ -151,4 +151,16 @@ test("F6 reveals Bible search and T hides both versions without touching Preview
   await expect(room).toHaveText("");
   await control.keyboard.press("t");
   await expectSideBySide(room, [JUAN_3_17, JOHN_3_17], ["Juan 3:17", "John 3:17"]);
+
+  // 3:16 was hidden when it was saved. Back must respect the current SHOW choice.
+  const back = control.getByRole("button", { name: "Volver atrás", exact: true });
+  await back.click();
+  await expectSideBySide(room, [JUAN_3_16, JOHN_3_16], ["Juan 3:16", "John 3:16"]);
+  await control.keyboard.press("t");
+  await expect(room).toHaveText("");
+  await back.click();
+  await expect(app.liveColumn()).toContainText("Juan 3:17");
+  await expect(room).toHaveText("");
+  await control.keyboard.press("t");
+  await expectSideBySide(room, [JUAN_3_17, JOHN_3_17], ["Juan 3:17", "John 3:17"]);
 });

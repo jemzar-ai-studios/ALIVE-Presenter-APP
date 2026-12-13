@@ -40,6 +40,8 @@ type PreviewStoreState = {
   /** 1-based cursor inside the previewed deck, independent of the live one. */
   slideIndex: number;
   target: PreviewTarget | null;
+  /** A new cue or explicit clear supersedes pending selections, even when both targets are null. */
+  selectionRevision: number;
   timerOverlay: { sceneId: number; row?: ProgramItemDTO } | null;
   setTimerOverlay: (overlay: PreviewStoreState["timerOverlay"]) => void;
   /** For a video/audio target: where the preview currently is. Doubles as
@@ -86,8 +88,9 @@ const nextVolume = (volume: number): number => (previewKeepsLevel(useAudioRouteS
 export const usePreviewStore = create<PreviewStoreState>((set) => ({
   slideIndex: 1,
   target: null,
+  selectionRevision: 0,
   timerOverlay: null,
-  setTimerOverlay: (timerOverlay) => set({ timerOverlay }),
+  setTimerOverlay: (timerOverlay) => set((s) => ({ timerOverlay, selectionRevision: s.selectionRevision + 1 })),
   positionSeconds: 0,
   playing: false,
   loop: false,
@@ -98,6 +101,7 @@ export const usePreviewStore = create<PreviewStoreState>((set) => ({
     set((s) => ({
       target: null,
       timerOverlay: null,
+      selectionRevision: s.selectionRevision + 1,
       slideIndex: 1,
       positionSeconds: 0,
       playing: false,
@@ -112,6 +116,7 @@ export const usePreviewStore = create<PreviewStoreState>((set) => ({
     set((s) => ({
       target,
       timerOverlay: null,
+      selectionRevision: s.selectionRevision + 1,
       slideIndex: 1,
       positionSeconds: 0,
       playing: false,

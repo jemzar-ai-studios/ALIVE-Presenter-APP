@@ -150,7 +150,8 @@ type BibleStoreState = {
   recordRecent: (bookId: number, chapter: number, verseFrom: number, verseTo: number) => void;
   reorderVersions: (ids: number[]) => Promise<void>;
   setVersion: (versionId: number) => Promise<void>;
-  setBookAndChapter: (bookId: number, chapter: number) => Promise<void>;
+  /** Preview revision after dropping the old verse, or null if a newer selection won. */
+  setBookAndChapter: (bookId: number, chapter: number) => Promise<number | null>;
   setCurrentVerseIndex: (index: number | null) => void;
 };
 
@@ -308,15 +309,19 @@ export const useBibleStore = create<BibleStoreState>((set, get) => ({
 
   setBookAndChapter: async (bookId, chapter) => {
     const request = ++browseRequest;
+    const { selectionRevision } = usePreviewStore.getState();
     const { books, versionId, versions } = get();
     const [verses, parallel] = await Promise.all([
       api.bible.chapter(bookId, chapter),
       versionId === null ? null : parallelChapter(versions, versionId, books, bookId, chapter),
     ]);
-    if (request !== browseRequest) return;
+    // Guard the chapter itself. Replacing it would invalidate a newly cued verse by index.
+    if (request !== browseRequest || selectionRevision !== usePreviewStore.getState().selectionRevision) return null;
     const { bookId: currentBook, chapter: currentChapter } = get();
     if (bookId !== currentBook || chapter !== currentChapter) dropVersePreview();
+    const revision = usePreviewStore.getState().selectionRevision;
     set({ bookId, chapter, verses, currentVerseIndex: null, ...parallelState(parallel, verses) });
+    return revision;
   },
 
   setParallelVersion: async (versionId) => {

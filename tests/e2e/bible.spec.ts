@@ -704,3 +704,33 @@ test("John stays navigable on Live while Romans waits in Preview until an explic
   await app.goLive();
   await expect(room).toContainText("Romanos 8:1");
 });
+
+test("a delayed reference cannot steal the next cue or warn about a valid passage", async ({ app }) => {
+  await app.openChapter("Juan 3");
+  const john = app.control.getByRole("tabpanel", { name: "Biblia" }).getByRole("listitem").filter({ hasText: JUAN_3_16 });
+  await expect(john).toBeVisible();
+  // Hold just one real chapter reply until the operator makes another selection.
+  await app.electron.evaluate(({ ipcMain }) => {
+    const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (...args: unknown[]) => unknown> })._invokeHandlers;
+    const original = handlers.get("bible:chapter")!;
+    handlers.set("bible:chapter", async (...args) => {
+      handlers.set("bible:chapter", original);
+      const result = await original(...args);
+      await new Promise<void>((resolve) => { (globalThis as unknown as { releaseChapter: () => void }).releaseChapter = resolve; });
+      return result;
+    });
+  });
+  await app.openChapter("Romanos 8:1");
+  await expect.poll(() => app.electron.evaluate(() => "releaseChapter" in globalThis)).toBe(true);
+  await john.click();
+  await expect(app.previewColumn()).toContainText("Juan 3:16");
+  await app.electron.evaluate(() => (globalThis as unknown as { releaseChapter: () => void }).releaseChapter());
+  await app.invoke("bible:versions"); // round trip after the held reply
+  expect(app.hasProjector()).toBe(false);
+  await app.goLive();
+  await expect((await app.projector()).locator("body")).toContainText(JUAN_3_16, { timeout: 4000 });
+  await expect(toast(app, "Ese pasaje no está en esta versión")).toHaveCount(0);
+  const tab = app.control.getByRole("tabpanel", { name: "Biblia" });
+  await expect(tab.getByRole("combobox", { name: "Libro" })).toHaveText("Juan", { timeout: 1500 });
+  await expect(tab.getByRole("combobox", { name: "Capítulo" })).toHaveText("3", { timeout: 1500 });
+});

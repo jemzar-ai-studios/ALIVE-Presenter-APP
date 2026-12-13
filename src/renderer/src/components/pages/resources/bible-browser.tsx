@@ -118,7 +118,7 @@ export function BibleBrowser({ focusRequest = 0 }: { focusRequest?: number }) {
     if (loadedBookId === null || loadedChapter === null) return;
     setPendingBook(String(loadedBookId));
     setPendingChapter(String(loadedChapter));
-  }, [loadedBookId, loadedChapter]);
+  }, [loadedBookId, loadedChapter, verses]);
   const [searchMode, setSearchMode] = useState<SearchMode>("reference");
   const [styleOpen, setStyleOpen] = useState(false);
   /** The list shows favorites and recent passages instead of the chapter. */
@@ -246,8 +246,6 @@ export function BibleBrowser({ focusRequest = 0 }: { focusRequest?: number }) {
       toast.danger(t("bible.notInVersion"));
       return;
     }
-    setPendingBook(String(book.id));
-    setPendingChapter(String(bookmark.chapter));
     setShowBookmarks(false);
     void previewPassage(book.id, bookmark.chapter, bookmark.verseFrom);
   }
@@ -277,15 +275,15 @@ export function BibleBrowser({ focusRequest = 0 }: { focusRequest?: number }) {
    *  that verse — the first of a range — in PREVIEW). A verse past the
    *  chapter's end says so, like a bookmark the version lacks. */
   function selectReferenceMatch(match: ReferenceMatch) {
-    setPendingBook(String(match.book.id));
+    // A cancelled lookup must leave the pickers on the chapter still in the list.
     if (match.chapter !== null) {
-      setPendingChapter(String(match.chapter));
       if (match.verseFrom === null) void setBookAndChapter(match.book.id, match.chapter);
       else
-        void previewPassage(match.book.id, match.chapter, match.verseFrom).then((found) => {
-          if (!found) toast.danger(t("bible.notInVersion"));
+        void previewPassage(match.book.id, match.chapter, match.verseFrom).then((result) => {
+          if (result === "missing") toast.danger(t("bible.notInVersion"));
         });
     } else {
+      setPendingBook(String(match.book.id));
       setPendingChapter("");
     }
     setQuery("");
@@ -372,7 +370,6 @@ export function BibleBrowser({ focusRequest = 0 }: { focusRequest?: number }) {
             className="min-w-0"
             disabled={!selectedBook}
             onChange={(value, byKeyboard) => {
-              setPendingChapter(value);
               void setBookAndChapter(Number(pendingBook), Number(value));
               if (byKeyboard) {
                 setSearchMode("reference");

@@ -170,17 +170,16 @@ export async function previewSearchHit(hit: BibleSearchHit): Promise<void> {
   await previewPassage(hit.bookId, hit.chapter, hit.verse);
 }
 
-/** Loads a chapter and previews one of its verses — a search hit, a favorite,
- *  a recent passage or a typed reference. False: the chapter has no such
- *  verse (a reference typed past its end), and nothing is previewed. */
-export async function previewPassage(bookId: number, chapter: number, verse: number): Promise<boolean> {
+/** A newer operator choice cancels a pending reference without reporting a missing verse. */
+export async function previewPassage(bookId: number, chapter: number, verse: number): Promise<"previewed" | "missing" | "cancelled"> {
   const load = useBibleStore.getState().setBookAndChapter(bookId, chapter);
   const request = latestBrowseRequest();
-  await load;
-  if (request !== latestBrowseRequest()) return false;
+  const revision = await load;
+  if (request !== latestBrowseRequest() || revision !== usePreviewStore.getState().selectionRevision) return "cancelled";
   const index = useBibleStore.getState().verses.findIndex((v) => v.verse === verse);
-  if (index >= 0) previewVerse(index);
-  return index >= 0;
+  if (index < 0) return "missing";
+  previewVerse(index);
+  return "previewed";
 }
 
 /** Load a saved reading for Preview. Live already owns its chapter. */

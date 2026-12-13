@@ -192,3 +192,47 @@ test("a slow earlier reference cannot recapture Preview or change Live", async (
     expect(useProjectionStore.getState().base).toBe(before);
   } finally { chapter.mockRestore(); }
 });
+
+test.each([true, false])("Back to previous keeps the current chapter's hidden state (%s)", async (hidden) => {
+  const { returnToPrevious } = await import("@renderer/lib/actions/playback");
+  const { selectOutput } = await import("@renderer/stores/projection.store");
+  const { previewPassage } = await import("@renderer/lib/actions/bible");
+  await useBibleStore.getState().setVersion(1);
+  await previewPassage(43, 3, 16);
+  await goLive();
+  useProjectionStore.getState().setLyricsHidden(!hidden);
+  advanceVerse(1);
+  useProjectionStore.getState().setLyricsHidden(hidden);
+  expect(await returnToPrevious()).toBe(true);
+  expect(useProjectionStore.getState().base).toMatchObject({ reference: "Juan 3:16" });
+  expect(selectOutput(useProjectionStore.getState())).toMatchObject({
+    text: hidden ? "" : "43:3:16", reference: hidden ? "" : "Juan 3:16",
+  });
+});
+
+test.each(["song", "schedule", "verse", "clear", "timer"])("a delayed lookup respects a newer %s cue", async (cue) => {
+  const { api } = await import("@renderer/lib/api");
+  const { previewPassage } = await import("@renderer/lib/actions/bible");
+  const { previewSong, previewVerse } = await import("@renderer/lib/actions/preview");
+  await useBibleStore.getState().setVersion(1);
+  await useBibleStore.getState().setBookAndChapter(43, 3);
+  const before = useProjectionStore.getState().base;
+  let finish!: (value: BibleVerseDTO[]) => void;
+  const pending = new Promise<BibleVerseDTO[]>((resolve) => { finish = resolve; });
+  const chapter = vi.spyOn(api.bible, "chapter").mockReturnValueOnce(pending);
+  try {
+    const old = previewPassage(45, 8, 1);
+    if (cue === "song") previewSong(7);
+    if (cue === "schedule") previewScheduleItem(0);
+    if (cue === "verse") previewVerse(15);
+    if (cue === "clear") usePreviewStore.getState().clear();
+    if (cue === "timer") usePreviewStore.getState().setTimerOverlay({ sceneId: 5 });
+    const { target, timerOverlay } = usePreviewStore.getState();
+    finish([verse(45, 8, 1)]);
+    await old;
+    expect(usePreviewStore.getState().target).toBe(target);
+    expect(usePreviewStore.getState().timerOverlay).toBe(timerOverlay);
+    if (cue === "verse") expect(useBibleStore.getState().verses[15]?.text).toBe("43:3:16");
+    expect(useProjectionStore.getState().base).toBe(before);
+  } finally { chapter.mockRestore(); }
+});
