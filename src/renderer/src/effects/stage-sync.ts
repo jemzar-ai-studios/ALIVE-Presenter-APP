@@ -3,7 +3,6 @@ import { t } from "@renderer/lib/i18n/i18n-provider";
 import { stageOutputFor, stageSong, TEXT_SCALE, type StageLyricsFit } from "@renderer/lib/stage-output";
 import { fitSongSize, knownSongFit } from "@renderer/lib/song-fit";
 import { useDisplayStore } from "@renderer/stores/display.store";
-import { useBibleStore } from "@renderer/stores/bible.store";
 import { selectOutputMemo, useProjectionStore } from "@renderer/stores/projection.store";
 import { useSettingsStore } from "@renderer/stores/settings.store";
 import { useStageStore } from "@renderer/stores/stage.store";
@@ -58,7 +57,7 @@ export function startStageSync(): () => void {
   const push = () => {
     queued = false;
     const projection = useProjectionStore.getState();
-    const { verses, currentVerseIndex } = useBibleStore.getState();
+    const { verses, currentVerseIndex } = projection.liveBible ?? EMPTY_CHAPTER;
     const { settings } = useSettingsStore.getState();
     const { countdown, message } = useStageStore.getState();
     if (settings["stage.displayId"] === null) {
@@ -152,7 +151,6 @@ export function startStageSync(): () => void {
 
   const unsubscribe = [
     useProjectionStore.subscribe(schedule),
-    useBibleStore.subscribe(schedule),
     useSettingsStore.subscribe(schedule),
     useStageStore.subscribe(schedule),
     useDisplayStore.subscribe(schedule),
@@ -161,3 +159,5 @@ export function startStageSync(): () => void {
   schedule();
   return () => unsubscribe.forEach((off) => off());
 }
+
+const EMPTY_CHAPTER = { verses: [], currentVerseIndex: null };

@@ -88,15 +88,13 @@ test("a live deck tile says a click puts it on the projector", () => {
 test("a live verse tile says a click puts it on the projector", () => {
   useBibleStore.setState({
     verses: [{ id: 1, bookId: 43, bookName: "Juan", chapter: 3, verse: 16, text: "Porque de tal manera amó Dios al mundo" }],
-    currentVerseIndex: 0,
-  } as never);
-  useProjectionStore.getState().setBase({
-    kind: "bible",
-    text: "Porque de tal manera amó Dios al mundo",
-    reference: "Juan 3:16",
-    versionLabel: null,
-    parallel: null,
+    bookId: 43, chapter: 3,
   });
+  const tab = useBibleStore.getState();
+  useProjectionStore.getState().setBase({
+    kind: "bible", text: tab.verses[0]!.text, reference: "Juan 3:16", versionLabel: null, parallel: null,
+  }, { ...tab, currentVerseIndex: 0 });
+  useBibleStore.setState({ verses: [], currentVerseIndex: null });
 
   const host = mount();
   const tile = host.querySelector("button");

@@ -8,7 +8,7 @@ import { bibleVersionLabel, useBibleStore } from "@renderer/stores/bible.store";
 import { useAudioStore, nextAssetTrack, type LiveAudioTrack } from "@renderer/stores/audio.store";
 import { findScene, useUtilityStore } from "@renderer/stores/utility.store";
 import { notifyManualNavigation, restartDeck } from "@renderer/effects/deck-autoplay";
-import { handLiveItemToTab, projectVerse, scheduleItemParallel } from "@renderer/lib/actions/bible";
+import { handLiveItemToTab, markLiveVerse, projectVerse, scheduleItemParallel } from "@renderer/lib/actions/bible";
 import { previewReachedEnd, stopPreviewPlayback } from "@renderer/lib/actions/preview-playback";
 import {
   dropSentPreview,
@@ -506,10 +506,7 @@ async function goLiveWithScheduleItem(
       if (!isCurrentLiveIntent(intent)) return "failed";
       settleRail();
       useAudioStore.getState().setDeckTrack(null);
-      // Not driven by projectVerse() — this reference doesn't necessarily
-      // belong to the chapter currently loaded in the Bible browser, so any
-      // stale live-verse cursor from earlier browsing must not linger until
-      // `handLiveItemToTab` (below) loads the row's own chapter there.
+      // The saved text goes out first. Load its navigation independently.
       useBibleStore.getState().setCurrentVerseIndex(null);
       useProjectionStore.getState().beginScene();
       useProjectionStore.getState().setBase({
@@ -899,17 +896,9 @@ export async function returnToPrevious(): Promise<boolean> {
   }
   // No row may claim the rail for a return: which row the previous content
   // came from is not remembered, and a rail lit on the wrong row is a monitor
-  // lying. The Bible cursor follows the verse when it is still in the loaded
-  // chapter, and is let go otherwise.
+  // lying. The restored chapter belongs to the live snapshot.
   useProgramStore.getState().setActive(null);
-  if (target.kind === "bible") {
-    const verseNumber = /:(\d+)$/.exec(target.reference)?.[1];
-    const verses = useBibleStore.getState().verses;
-    const at = verseNumber ? verses.findIndex((v) => v.verse === Number(verseNumber)) : -1;
-    useBibleStore.getState().setCurrentVerseIndex(at >= 0 ? at : null);
-  } else {
-    useBibleStore.getState().setCurrentVerseIndex(null);
-  }
+  markLiveVerse();
   return true;
 }
 

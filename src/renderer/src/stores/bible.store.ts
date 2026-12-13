@@ -89,7 +89,7 @@ type ParallelChapter = { versionId: number; verses: BibleVerseDTO[] } | null;
  *  (`sameBook`, as `setVersion` does) — `null` when no parallel applies, no
  *  verses when that version lacks the chapter. Never a rejection: a failed
  *  lookup must not keep the browsed chapter from loading. */
-async function parallelChapter(
+export async function parallelChapter(
   versions: readonly BibleVersionDTO[],
   versionId: number,
   books: readonly BibleBookDTO[],
@@ -107,7 +107,7 @@ async function parallelChapter(
   }
 }
 
-function parallelState(
+export function parallelState(
   parallel: ParallelChapter,
   verses: readonly BibleVerseDTO[],
 ): Pick<BibleStoreState, "parallelVersionId" | "parallelVerses" | "parallelMismatch"> {
@@ -153,6 +153,14 @@ type BibleStoreState = {
   setBookAndChapter: (bookId: number, chapter: number) => Promise<void>;
   setCurrentVerseIndex: (index: number | null) => void;
 };
+
+/** An immutable chapter captured at send time, independent of the tab and Preview. */
+export type LiveChapter = Pick<BibleStoreState,
+  "versionId" | "bookId" | "chapter" | "verses" | "parallelVersionId" | "parallelVerses" | "parallelMismatch"
+> & { currentVerseIndex: number };
+
+let browseRequest = 0;
+export function latestBrowseRequest(): number { return browseRequest; }
 
 export const useBibleStore = create<BibleStoreState>((set, get) => ({
   versions: [],
@@ -245,13 +253,12 @@ export const useBibleStore = create<BibleStoreState>((set, get) => ({
   /**
    * Another version, on the same passage when it has it (owner, 2026-11-06):
    * the book found by what it is, not by its row (`sameBook`), the chapter,
-   * and the verses in PREVIEW and live followed by number — a verse of the
-   * tab that is live keeps its ←/→, now through this version's text (what is
-   * on the projector only changes with the next verse). A passage the version
-   * lacks leaves the tab with no chapter, as before.
+   * following Preview by verse number. Live retains its own version and chapter.
    */
   setVersion: async (versionId) => {
+    const request = ++browseRequest;
     const books = await api.bible.books(versionId);
+    if (request !== browseRequest) return;
     const before = get();
     const { chapter } = before;
     const oldBook = before.books.find((book) => book.id === before.bookId);
@@ -276,6 +283,7 @@ export const useBibleStore = create<BibleStoreState>((set, get) => ({
       api.bible.chapter(book.id, chapter),
       parallelChapter(before.versions, versionId, books, book.id, chapter),
     ]);
+    if (request !== browseRequest) return;
     const follow = (index: number | null) => {
       const number = index === null ? undefined : before.verses[index]?.verse;
       const next = number === undefined ? -1 : verses.findIndex((verse) => verse.verse === number);
@@ -299,11 +307,13 @@ export const useBibleStore = create<BibleStoreState>((set, get) => ({
   },
 
   setBookAndChapter: async (bookId, chapter) => {
+    const request = ++browseRequest;
     const { books, versionId, versions } = get();
     const [verses, parallel] = await Promise.all([
       api.bible.chapter(bookId, chapter),
       versionId === null ? null : parallelChapter(versions, versionId, books, bookId, chapter),
     ]);
+    if (request !== browseRequest) return;
     const { bookId: currentBook, chapter: currentChapter } = get();
     if (bookId !== currentBook || chapter !== currentChapter) dropVersePreview();
     set({ bookId, chapter, verses, currentVerseIndex: null, ...parallelState(parallel, verses) });
@@ -319,12 +329,13 @@ export const useBibleStore = create<BibleStoreState>((set, get) => ({
 
   refreshParallel: async () => {
     const { bookId, books, chapter, verses, versionId, versions } = get();
+    const choice = useSettingsStore.getState().settings["bible.parallelVersionId"];
     const parallel =
       versionId === null || bookId === null || chapter === null
         ? null
         : await parallelChapter(versions, versionId, books, bookId, chapter);
     // A chapter loaded meanwhile brought its own.
-    if (get().verses === verses) set(parallelState(parallel, verses));
+    if (get().verses === verses && choice === useSettingsStore.getState().settings["bible.parallelVersionId"]) set(parallelState(parallel, verses));
   },
 
   setCurrentVerseIndex: (currentVerseIndex) => set({ currentVerseIndex }),

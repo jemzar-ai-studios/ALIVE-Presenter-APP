@@ -8,11 +8,10 @@ import {
   VirtualGrid,
   thumbTileHeight,
 } from "@renderer/components/ui";
-import { useBibleStore } from "@renderer/stores/bible.store";
 import { useProjectionStore } from "@renderer/stores/projection.store";
 import { gotoSlide, gotoSongSlide } from "@renderer/lib/actions/playback";
 import { SongNavigation } from "@renderer/components/shared/song-navigation";
-import { projectVerse } from "@renderer/lib/actions/bible";
+import { jumpLiveVerse } from "@renderer/lib/actions/bible";
 import { ModelSlide } from "@renderer/components/shared/slide-view/ModelSlide";
 import { DamagedSlideMark } from "@renderer/components/shared/damaged-slide";
 
@@ -29,8 +28,8 @@ export function LiveContentGrid() {
   const t = useT();
   const base = useProjectionStore((s) => s.base);
   const liveDeck = useProjectionStore((s) => s.liveDeck);
-  const verses = useBibleStore((s) => s.verses);
-  const currentVerseIndex = useBibleStore((s) => s.currentVerseIndex);
+  const verses = useProjectionStore((s) => s.liveBible?.verses) ?? [];
+  const currentVerseIndex = useProjectionStore((s) => s.liveBible?.currentVerseIndex ?? null);
 
   if (base?.kind === "deck" && liveDeck) {
     const liveSlideIndex = base.slideIndex;
@@ -80,7 +79,7 @@ export function LiveContentGrid() {
           <ThumbTile
             index={verse.verse}
             live={liveVerseIndex === index}
-            onClick={() => projectVerse(index)}
+            onClick={() => jumpLiveVerse(index)}
             selected={liveVerseIndex === index}
             tabIndex={tabIndex}
             text={verse.text}

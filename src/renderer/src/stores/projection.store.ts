@@ -1,3 +1,4 @@
+import type { LiveChapter } from "./bible.store";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { mediaErrorKey, mediaTargetKey } from "@shared/types/projection";
@@ -65,6 +66,8 @@ export type AutoplayMode = "synced" | "detached";
 
 export type ProjectionStoreState = {
   base: BaseContent | null;
+  liveBible: LiveChapter | null;
+  previousBible: LiveChapter | null;
   timerOverlay: { scene: UtilityScene; clock: TimerClock; started: boolean; visible: boolean } | null;
   setTimerOverlay: (overlay: ProjectionStoreState["timerOverlay"]) => void;
   setTimerOverlayVisibility: (sceneId: number, visible: boolean) => void;
@@ -213,7 +216,7 @@ export type ProjectionStoreState = {
    */
   plateHideClocks: Readonly<Record<number, TimerClock>>;
 
-  setBase: (base: BaseContent | null) => void;
+  setBase: (base: BaseContent | null, liveBible?: LiveChapter | null) => void;
   setOverlay: (overlay: OverlayState) => void;
   setLogoUrl: (url: string | null) => void;
   setLogoScene: (scene: LogoScene) => void;
@@ -468,6 +471,8 @@ function deckOf(state: Pick<ProjectionStoreState, "base" | "liveDeck">): LiveDec
 export const useProjectionStore = create<ProjectionStoreState>()(
   subscribeWithSelector((set, get) => ({
     base: null,
+    liveBible: null,
+    previousBible: null,
     overlay: "none",
     logoUrl: null,
     logoScene: { name: null, background: { kind: "solid", color: "#000000" } },
@@ -516,7 +521,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
         : state),
     plateHideClocks: {},
 
-    setBase: (base) =>
+    setBase: (base, liveBible = null) =>
       set((state) => {
         // Hidden words belong to one song or one chapter, never the next presentation.
         const previous = state.base;
@@ -529,6 +534,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
         }
         const next = {
           base,
+          liveBible: base?.kind === "bible" ? liveBible : null,
           videoPaused: false,
           videoLoopOverride: null,
           videoVolume: defaultMediaVolume(),
@@ -545,7 +551,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
         return {
           ...next,
           mediaErrors: errorsAfter(state, next),
-          ...(keepPrevious ? {} : { previousBase: state.base, previousLiveDeck: deckOf(state) }),
+          ...(keepPrevious ? {} : { previousBase: state.base, previousBible: state.liveBible, previousLiveDeck: deckOf(state) }),
         };
       }),
 
@@ -581,6 +587,8 @@ export const useProjectionStore = create<ProjectionStoreState>()(
           soundtrackEpoch:
             target.kind === "deck" ? s.soundtrackEpoch + 1 : s.soundtrackEpoch,
           overlay: "none" as OverlayState,
+          liveBible: state.previousBible,
+          previousBible: s.liveBible,
           previousBase: s.base,
           previousLiveDeck: currentDeck,
           mediaErrors: errorsAfter(s, base),
@@ -724,7 +732,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
           ...slideVideo,
           mediaErrors: errorsAfter(state, slideVideo),
           ...(replacingDeck
-            ? { previousBase: state.base, previousLiveDeck: deckOf(state) }
+            ? { previousBase: state.base, previousBible: state.liveBible, previousLiveDeck: deckOf(state) }
             : {}),
         };
       }),

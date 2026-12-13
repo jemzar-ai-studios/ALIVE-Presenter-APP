@@ -678,3 +678,29 @@ test.describe("the window at its narrowest, in Italian", () => {
     await expect(ppt).toHaveText("Presentazioni", { useInnerText: true });
   });
 });
+
+test("John stays navigable on Live while Romans waits in Preview until an explicit send", async ({ app }) => {
+  const { control } = app;
+  const cue = async (ref: string) => {
+    await control.keyboard.press("F6");
+    await control.getByRole("textbox", { name: "Libro, capítulo y versículo…" }).fill(ref);
+    await control.getByRole("listitem").filter({ hasText: new RegExp(`^${ref}$`) }).first().click();
+    await expect(app.previewColumn()).toContainText(ref);
+  };
+  await cue("Juan 3:16");
+  await app.goLive();
+  const room = (await app.projector()).locator("body");
+  await expect(room).toContainText(JUAN_3_16);
+  await cue("Romanos 8:1");
+  await expect(room).toContainText(JUAN_3_16);
+  await control.keyboard.press("PageDown");
+  await expect(room).toContainText(JUAN_3_17, { timeout: 4000 });
+  await expect(app.liveColumn()).toContainText("17/36");
+  await app.liveColumn().getByRole("list", { name: "Biblia" }).getByRole("button", { name: / 16$/ }).click();
+  await expect(room).toContainText(JUAN_3_16);
+  await app.liveColumn().getByRole("button", { name: "Siguiente" }).click();
+  await expect(room).toContainText(JUAN_3_17);
+  await expect(app.previewColumn()).toContainText("Romanos 8:1");
+  await app.goLive();
+  await expect(room).toContainText("Romanos 8:1");
+});

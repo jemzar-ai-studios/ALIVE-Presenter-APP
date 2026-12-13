@@ -142,5 +142,53 @@ test("a video's «next» onto a Bible row leaves the tab's verse waiting in PREV
   expect(useProjectionStore.getState().base).toMatchObject({ kind: "bible", reference: "Juan 5:1" });
   await new Promise((resolve) => setTimeout(resolve, 50));
   expect(useBibleStore.getState().chapter).toBe(3);
+  advanceVerse(1);
+  expect(useProjectionStore.getState().base).toMatchObject({ text: "43:5:2" });
   expect(usePreviewStore.getState().target).toEqual({ kind: "verse", verseIndex: 15 });
+});
+
+test("Live stays in John through another cue, the chapter edges, a version switch, cover and Previous", async () => {
+  const { returnToPrevious } = await import("@renderer/lib/actions/playback");
+  await useBibleStore.getState().setVersion(1);
+  await useBibleStore.getState().setBookAndChapter(43, 3);
+  usePreviewStore.getState().setTarget({ kind: "verse", verseIndex: 15 });
+  await goLive();
+  await useBibleStore.getState().setVersion(2);
+  await useBibleStore.getState().setBookAndChapter(45, 8);
+  usePreviewStore.getState().setTarget({ kind: "verse", verseIndex: 0 });
+  const cue = usePreviewStore.getState().target;
+  useProjectionStore.getState().setOverlay("black");
+  advanceVerse(1);
+  expect(useProjectionStore.getState()).toMatchObject({ base: { text: "43:3:17" }, overlay: "black" });
+  useProjectionStore.getState().setOverlay("none");
+  for (let i = 0; i < 5; i++) advanceVerse(1);
+  expect(useProjectionStore.getState().base).toMatchObject({ text: "43:3:20" });
+  expect(useBibleStore.getState().currentVerseIndex).toBeNull();
+  expect(usePreviewStore.getState().target).toBe(cue);
+  await goLive();
+  expect(useProjectionStore.getState().base).toMatchObject({ text: "45:8:1" });
+  advanceVerse(-1);
+  expect(useProjectionStore.getState().base).toMatchObject({ text: "45:8:1" });
+  expect(await returnToPrevious()).toBe(true);
+  advanceVerse(-1);
+  expect(useProjectionStore.getState().base).toMatchObject({ text: "43:3:19" });
+  expect(useBibleStore.getState().chapter).toBe(8);
+});
+
+test("a slow earlier reference cannot recapture Preview or change Live", async () => {
+  const { api } = await import("@renderer/lib/api");
+  const { previewPassage } = await import("@renderer/lib/actions/bible");
+  const before = useProjectionStore.getState().base;
+  let finish!: (value: BibleVerseDTO[]) => void;
+  const delayed = new Promise<BibleVerseDTO[]>((resolve) => { finish = resolve; });
+  const chapter = vi.spyOn(api.bible, "chapter").mockReturnValueOnce(delayed);
+  try {
+    const old = previewPassage(43, 3, 2);
+    await previewPassage(45, 8, 1);
+    finish([verse(43, 3, 2)]);
+    await old;
+    expect(useBibleStore.getState()).toMatchObject({ bookId: 45, chapter: 8 });
+    expect(usePreviewStore.getState().target).toMatchObject({ kind: "verse", verseIndex: 0 });
+    expect(useProjectionStore.getState().base).toBe(before);
+  } finally { chapter.mockRestore(); }
 });

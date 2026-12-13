@@ -47,6 +47,12 @@ test("the stage screen shows the live verse and the next; under NEGRO it shows b
   await expect(stage.getByText(JUAN_3_16, { exact: false })).toBeVisible();
   await expect(stage.getByText(JUAN_3_17, { exact: false })).toBeVisible();
 
+  await app.control.keyboard.press("F6");
+  await app.control.getByRole("textbox", { name: "Libro, capítulo y versículo…" }).fill("Romanos 8:1");
+  await app.control.getByRole("listitem").filter({ hasText: /^Romanos 8:1$/ }).first().click();
+  await expect(app.previewColumn()).toContainText("Romanos 8:1");
+  await expect(stage.getByText(JUAN_3_17, { exact: false })).toBeVisible();
+  await expect(stage.locator("body")).not.toContainText("Romanos");
   // What the projector shows, as it shows it (owner, 2026-11-13): the next verse stays.
   await app.control.getByRole("button", { name: "NEGRO", exact: true }).click();
   await expect(stage.getByText(JUAN_3_16, { exact: false })).toBeHidden();

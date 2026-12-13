@@ -129,9 +129,7 @@ function nextOutput(state: ProjectionStoreState, bible: StageBibleCursor): Proje
       return position ? uncovered({ ...state, base: { ...base, ...position, lyricsHidden: false } }) : null;
     }
     case "bible": {
-      // The Bible tab's cursor: a verse projected from it (`projectVerse`), or a
-      // program's verse once its chapter reached the tab (`handLiveItemToTab`);
-      // the tab browsed elsewhere since has none.
+      // The next cue follows the chapter on air, even with another book in Preview.
       const index = bible.currentVerseIndex;
       const verse = index === null ? undefined : bible.verses[index + 1];
       if (!verse) return null;
@@ -167,7 +165,7 @@ export function stageOutputFor(
       ? { clock: live.clock, ...thresholds(live.scene.tool === "countdown" ? live.scene.config.durationMs : Infinity) }
       : null;
   const clockFormat = settings["stage.clockFormat"];
-  // Followed: a song, a presentation, or a verse whose chapter the Bible tab holds (a next is known).
+  // Followed: a song, a presentation, or a verse with a live chapter (a next is known).
   const layout = settings["stage.mirror"]
     ? "projector"
     : resolveStageLayout(

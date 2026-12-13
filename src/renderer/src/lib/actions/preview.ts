@@ -143,8 +143,7 @@ export function advancePreview(direction: 1 | -1): void {
 /**
  * What went live leaves PREVIEW (owner, 2026-11-15): with it still there, an extra Enter or a second double click sent
  * it again — the hymn back to its first slide and its music to 0:00 in front of the congregation. Only when PREVIEW
- * still holds `sent`: whatever the operator picked while a deck was being read stays. Not `clearPreview()`, which
- * also drops the live verse's cursor that ←/→ walk on.
+ * still holds `sent`: whatever the operator picked while a deck was being read stays.
  *
  * A schedule `row` leaves the row under it instead, whatever it is (owner, 2026-11-21, `projection.previewNext`, on by
  * default): the next Enter is the next part of the service. Found by id, where the edits made during the wait put it;
@@ -224,6 +223,5 @@ export function followChain(ended: ProgramItemDTO | undefined, sent: ProgramItem
 export function clearPreview(): void {
   useProgramStore.getState().select(null);
   useLibraryStore.getState().select(null);
-  useBibleStore.getState().setCurrentVerseIndex(null);
   usePreviewStore.getState().clear();
 }

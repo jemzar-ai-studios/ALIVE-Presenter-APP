@@ -171,7 +171,7 @@ test("the row under PREVIEW and the row under LIVE line up, whatever is on them"
       "verse",
       async () => {
         await app.openChapter("Juan 3");
-        await app.control.getByRole("listitem").filter({ hasText: /Porque de tal manera amó Dios/ }).click();
+        await app.control.getByRole("tabpanel", { name: "Biblia" }).getByRole("listitem").filter({ hasText: /Porque de tal manera amó Dios/ }).click();
       },
     ],
   ];
