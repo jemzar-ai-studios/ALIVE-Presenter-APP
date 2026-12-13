@@ -174,10 +174,10 @@ export function stageOutputFor(
         base?.kind === "deck" || base?.kind === "song" || (base?.kind === "bible" && bible.currentVerseIndex !== null),
       );
   // Hidden lyrics are the one cover the band does not get, and without a word (owner, 2026-11-13).
-  const shown = base?.kind === "song" && base.lyricsHidden ? { ...state, base: { ...base, lyricsHidden: false } } : state;
+  const shown = (base?.kind === "song" || base?.kind === "bible") && base.lyricsHidden ? { ...state, base: { ...base, lyricsHidden: false } } : state;
   // A copy of the projector is exactly its picture: plates, both versions of a verse, its own transition.
   const current = layout === "projector" ? selectOutput(state) : withStageChords(onStage(shown), base?.kind === "song" ? base : null);
-  const next = withStageChords(nextOutput(state, bible), base?.kind === "song" ? stepSong(base.song, base, 1) : null);
+  const next = withStageChords(nextOutput(shown, bible), base?.kind === "song" ? stepSong(base.song, base, 1) : null);
   const lyrics = controls.lyrics ?? NO_LYRICS_FIT;
   const sizes = lyrics.songSizes ?? { current: STAGE_SONG_THEME.minSizeCqw, next: STAGE_SONG_THEME.minSizeCqw };
   const textScale = TEXT_SCALE[settings["stage.textSize"]];

@@ -174,6 +174,7 @@ describe("the Bible tab", () => {
     projectVerse(15);
     expect(useProjectionStore.getState().base).toEqual({
       kind: "bible",
+      source: { bibleVersionId: 1, bibleBookId: 43, chapter: 3, verseFrom: 16, verseTo: 16 },
       text: "43:16",
       reference: "Juan 3:16",
       versionLabel: "RV1909",
@@ -349,4 +350,16 @@ describe("PREVIEW's lookup of a row", () => {
     await ask(item, 2);
     expect(calls() - before).toBe(2 * once);
   });
+});
+
+test("hidden text survives parallel changes and verse navigation until the operator restores it", async () => {
+  await useBibleStore.getState().setBookAndChapter(43, 3);
+  projectVerse(15);
+  useProjectionStore.getState().setLyricsHidden(true);
+  await chooseParallelVersion(2);
+  expect(useProjectionStore.getState().base).toMatchObject({ parallel: { versionLabel: "English" } });
+  advanceVerse(1);
+  expect(selectOutput(useProjectionStore.getState())).toMatchObject({ text: "", reference: "", parallel: null });
+  useProjectionStore.getState().setLyricsHidden(false);
+  expect(selectOutput(useProjectionStore.getState())).toMatchObject({ reference: "Juan 3:17", parallel: { text: "143:17" } });
 });

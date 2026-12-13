@@ -5,6 +5,7 @@
  * not a runtime "stuck on logo" bug like the old `restorePrevious()`.
  */
 import type { StageCountdown, StageLayout, StageMessage } from "./stage";
+import type { ProgramItemDTO } from "./program";
 import type { BibleStyle } from "./bible-style";
 import type { SlideRect } from "./deck";
 import type { PlateKind, PlatePosition, PlateStyle } from "./overlay";
@@ -454,7 +455,16 @@ export type BaseContent =
    *  `scene` follows, for the same reason — and so does `parallel`, resolved
    *  when the verse went live: changing «En paralelo» reaches the NEXT verse.
    *  Absent is none. */
-  | { kind: "bible"; text: string; reference: string; versionLabel: string | null; parallel?: BibleParallel | null }
+  | {
+      kind: "bible";
+      text: string;
+      reference: string;
+      versionLabel: string | null;
+      parallel?: BibleParallel | null;
+      lyricsHidden?: boolean;
+      /** Stable across visibility or style changes. A new send gets a new source. */
+      source?: Pick<Extract<ProgramItemDTO, { kind: "bible" }>, "bibleVersionId" | "bibleBookId" | "chapter" | "verseFrom" | "verseTo">;
+    }
   /**
    * A utility scene on the projector.
    *
@@ -476,7 +486,7 @@ export type BaseContent =
    * rewrites all three in place (`setLiveSong`), never a new scene.
    * `slideIndex` is 1-based, like a deck's; `detour` is a section sung off
    * the order (`song-jump.ts`); `lyricsHidden` leaves only the theme's
-   * background on the projector (T), until the operator moves.
+   * background on the projector (T), until the operator restores the text.
    */
   | {
       kind: "song";

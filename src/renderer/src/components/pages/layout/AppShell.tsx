@@ -148,7 +148,7 @@ export function AppShell({ onOpenPrograms, onOpenSettings }: AppShellProps) {
             {/* Live focus: Resources folded away for the service; the panel
                 stays mounted (hidden), so its tab and filters survive. */}
             <Panel className={liveFocus ? "hidden" : undefined}>
-              <ResourcePanel />
+              <ResourcePanel onReveal={() => setLiveFocus(false)} />
             </Panel>
           </div>
           {hasStage ? <StagePanel /> : null}

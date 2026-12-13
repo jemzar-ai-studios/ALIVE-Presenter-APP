@@ -56,7 +56,7 @@ type SearchMode = "reference" | "text";
 /** Scripture as one more resource tab: browse or search, click to preview,
  *  double-click to go live. Search defaults to a quick book/chapter finder;
  *  a toggle switches it to full-text verse search. */
-export function BibleBrowser() {
+export function BibleBrowser({ focusRequest = 0 }: { focusRequest?: number }) {
   const { locale, t } = useI18n();
   // Field-by-field, not `useBibleStore()` bare — the whole-store subscription
   // re-rendered this panel (and its list of up to 500 verse rows) on every
@@ -100,6 +100,12 @@ export function BibleBrowser() {
    *  chapter picked with it hands the keys to the search field, where a number alone is a verse of it. */
   const chapterPickerRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // Only after both the resource tab and the folded column have committed.
+  useEffect(() => {
+    if (!focusRequest) return;
+    searchRef.current?.focus();
+    searchRef.current?.select();
+  }, [focusRequest]);
   const [chapterPickerWanted, setChapterPickerWanted] = useState(0);
   useEffect(() => {
     // After the render that gave the chapter picker its book's chapters: before it, it was disabled or listed the last book's.

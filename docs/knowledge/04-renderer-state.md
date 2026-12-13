@@ -345,7 +345,7 @@ lines per slide (`resolveSong`, `stores/song.store.ts`), its theme, and its **on
   the live intent like a deck.
 - **Moving inside the song is a cut or the theme's fade, never a new scene.** `setSongPosition` bumps
   `enterSeq`, which `selectOutput` turns into the output's `enter` (the `slide` variant's mechanism);
-  T (`setLyricsHidden`) is a cut and any move shows the lyrics again.
+  T (`setLyricsHidden`) keeps the background playing through jumps and steps until explicitly restored. It also hides both Scripture columns within the same chapter. F6 reveals Bible search.
 - **Jumps** are `shared/song-jump.ts` (pure): the next time a section is sung, Shift the previous one;
   a section not ahead (or behind) is a **detour** whose last slide → leaves at the slide after the one
   it left. During a detour no slide of the order is on air.

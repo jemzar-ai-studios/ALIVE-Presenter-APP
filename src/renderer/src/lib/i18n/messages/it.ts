@@ -10,6 +10,10 @@ const it: Messages = {
     controlRecoveryFailed:
       "La finestra di controllo si è chiusa per un errore e non si è potuta riprendere. Ciò che è in onda resta com’è: riavvia l’app quando puoi.",
   },
+  focusBible: "Cerca nella Bibbia",
+  toggleText: "Nascondi o mostra testo o versetti",
+  hideText: "NASCONDI TESTO",
+  showText: "MOSTRA TESTO",
   layout: { liveFocus: "Focus live", resizeColumns: "Ridimensiona colonne" },
   help: {
     title: "Aiuto",
@@ -19,7 +23,7 @@ const it: Messages = {
       stepLive: "Muove ciò che è in onda",
       space: "Mette in pausa/riprende l’avanzamento automatico",
       delete: "Rimuove la selezione",
-      songJump: "Canto in onda: 1–9 strofa · C ritornello · P ponte · F finale · I intro · R pre-ritornello · T testo",
+      songJump: "Canto in onda: 1–9 strofa · C ritornello · P ponte · F finale · I intro · R pre-ritornello",
     },
   },
   header: {
@@ -917,7 +921,7 @@ const it: Messages = {
     takeOffAir: "Togli dall'onda",
     backToPrevious: "Torna al precedente",
     clickHint: "Clic: invia questo al proiettore",
-    keyboardHints: "Invio: invia · ←/→: in onda · ↑/↓: anteprima · B/L: copri",
+    keyboardHints: "Invio: invia · ←/→: in onda · ↑/↓: anteprima · B/L: copri · T: testo",
     title: "In onda",
     disconnected: "Nessuno schermo",
     screenLost: "Schermo scollegato",

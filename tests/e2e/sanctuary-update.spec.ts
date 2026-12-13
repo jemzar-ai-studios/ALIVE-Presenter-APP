@@ -151,7 +151,8 @@ test("a PowerPoint random-bars transition reveals one copy of the arriving model
   await app.goLive();
   const projector = await app.projector();
   await expect(projector.locator("[data-contrast-scene]")).toHaveCount(1);
-  await screenshotStrip(app, projector, 1);
+  // The first model can mount during the opening fade. Sample its settled pixels.
+  await expect(() => screenshotStrip(app, projector, 1)).toPass({ timeout: 3000 });
   await app.control.keyboard.press("ArrowRight");
   const clip = projector.locator('clipPath[clipPathUnits="objectBoundingBox"]');
   await expect(clip.locator("rect")).toHaveCount(60);
@@ -274,64 +275,70 @@ test("Windows places native fullscreen on the selected display and restores it a
 test.describe("contrast over a live background", () => {
   test.use({ chromiumArgs: ["--engine-video"] });
 
-  test("a running transparent countdown adapts to light and dark images and motion while staying on air", async ({ app }, info) => {
-    await fs.mkdir(info.outputDir, { recursive: true });
-    const light = info.outputPath("QA light.png");
-    const dark = info.outputPath("QA dark.png");
-    await fs.writeFile(light, photo(33, [246, 246, 246]));
-    await fs.writeFile(dark, photo(33, [15, 15, 15]));
-    await app.invoke("library:add", { kind: "image", paths: [light, dark] });
-    await app.previewFile("Imágenes", "QA light");
-    await app.goLive();
-    const projector = await app.projector();
+  for (const extension of ["mp4", "avi"]) {
+    test(`a running transparent countdown adapts to light and dark images and motion while staying on air (${extension})`, async ({ app }, info) => {
+      await fs.mkdir(info.outputDir, { recursive: true });
+      const light = info.outputPath("QA light.png");
+      const dark = info.outputPath("QA dark.png");
+      await fs.writeFile(light, photo(33, [246, 246, 246]));
+      await fs.writeFile(dark, photo(33, [15, 15, 15]));
+      await app.invoke("library:add", { kind: "image", paths: [light, dark] });
+      await app.previewFile("Imágenes", "QA light");
+      await app.goLive();
+      const projector = await app.projector();
 
-    await app.openResources("Funciones", "Utilidades");
-    await app.control.getByRole("button", { name: "Editar escenas", exact: true }).click();
-    const editor = app.control.getByRole("dialog", { name: "Escenas de tiempo" });
-    await editor.getByRole("button", { name: "Nueva escena" }).first().click();
-    await editor.getByRole("textbox", { name: "Nombre", exact: true }).fill("QA Overlay");
-    await editor.getByRole("group", { name: "Duración", exact: true }).getByRole("textbox").fill("2:00");
-    await editor.getByRole("switch", { name: "Transparente / Usar el fondo actual" }).check();
-    await editor.getByRole("button", { name: "Guardar", exact: true }).click();
-    await expect(app.control.getByRole("status").filter({ hasText: "QA Overlay" })).toBeVisible();
-    await editor.getByRole("button", { name: "Cerrar" }).first().click();
-    await app.control.getByRole("list", { name: "Escenas de tiempo" }).getByRole("listitem").filter({ hasText: "QA Overlay" }).click();
-    await app.goLive();
+      await app.openResources("Funciones", "Utilidades");
+      await app.control.getByRole("button", { name: "Editar escenas", exact: true }).click();
+      const editor = app.control.getByRole("dialog", { name: "Escenas de tiempo" });
+      await editor.getByRole("button", { name: "Nueva escena" }).first().click();
+      await editor.getByRole("textbox", { name: "Nombre", exact: true }).fill("QA Overlay");
+      await editor.getByRole("group", { name: "Duración", exact: true }).getByRole("textbox").fill("2:00");
+      await editor.getByRole("switch", { name: "Transparente / Usar el fondo actual" }).check();
+      await editor.getByRole("button", { name: "Guardar", exact: true }).click();
+      await expect(app.control.getByRole("status").filter({ hasText: "QA Overlay" })).toBeVisible();
+      await editor.getByRole("button", { name: "Cerrar" }).first().click();
+      await app.control.getByRole("list", { name: "Escenas de tiempo" }).getByRole("listitem").filter({ hasText: "QA Overlay" }).click();
+      await app.goLive();
 
-    const timer = projector.locator("[data-countdown-overlay] .tabular-nums");
-    await expect(timer).toHaveText(/^0[12]:\d\d$/);
-    await app.control.getByRole("combobox", { name: "Contraste de texto en LIVE" }).click();
-    await app.control.getByRole("option", { name: "Auto", exact: true }).click();
-    await expect(timer).toHaveCSS("color", "rgb(0, 0, 0)");
-    await expect(timer).toHaveText(/^01:\d\d$/);
-    const before = await timer.textContent();
-    await app.previewFile("Imágenes", "QA dark");
-    await app.goLive();
-    await expect(timer).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(timer).not.toHaveText(before!);
-    await expect(timer).toHaveText(/^01:\d\d$/);
+      const timer = projector.locator("[data-countdown-overlay] .tabular-nums");
+      await expect(timer).toHaveText(/^0[12]:\d\d$/);
+      await app.control.getByRole("combobox", { name: "Contraste de texto en LIVE" }).click();
+      await app.control.getByRole("option", { name: "Auto", exact: true }).click();
+      await expect(timer).toHaveCSS("color", "rgb(0, 0, 0)");
+      await expect(timer).toHaveText(/^01:\d\d$/);
+      const before = await timer.textContent();
+      await app.previewFile("Imágenes", "QA dark");
+      await app.goLive();
+      await expect(timer).toHaveCSS("color", "rgb(255, 255, 255)");
+      await expect(timer).not.toHaveText(before!);
+      await expect(timer).toHaveText(/^01:\d\d$/);
 
-    await app.addMedia("video", "contrast-motion.mp4");
-    await app.previewFile("Videos", "contrast-motion");
-    await app.goLive();
-    const video = projector.locator('canvas[data-frame-key^="video:"]');
-    // The engine's first frame on a cold start can take longer than the suite's
-    // default expect window on a slow machine; the canvas mounting at all is
-    // the assertion, not the engine's startup speed.
-    await expect(video).toBeVisible({ timeout: 60_000 });
-    await expect(timer).toHaveCSS("color", "rgb(0, 0, 0)");
-    // One brief dark flash in the fixture should leave the text treatment alone.
-    await projector.evaluate(() => {
-      const text = document.querySelector<HTMLElement>("[data-countdown-overlay] .tabular-nums")!;
-      const changes: string[] = [];
-      Object.assign(window, { contrastChanges: changes });
-      new MutationObserver(() => {
-        changes.push(getComputedStyle(text).color);
-      }).observe(text, { attributes: true, attributeFilter: ["style"] });
+      const [motion] = await app.addMedia("video", `contrast-motion.${extension}`);
+      // Chromium plays H.264 on Linux. Xvid always exercises the engine canvas.
+      const engine = extension === "avi" || process.platform === "win32";
+      if (engine) await expect.poll(async () => (await app.invoke<number[]>("engine:assets")).includes(motion!.id)).toBe(true);
+      await app.previewFile("Videos", "contrast-motion");
+      await app.goLive();
+      const video = projector.locator(engine ? 'canvas[data-frame-key^="video:"]' : "video");
+      // The engine's first frame on a cold start can take longer than the suite's
+      // default expect window on a slow machine; the canvas mounting at all is
+      // the assertion, not the engine's startup speed.
+      await expect(video).toBeVisible({ timeout: 60_000 });
+      if (!engine) await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+      await expect(timer).toHaveCSS("color", "rgb(0, 0, 0)");
+      // One brief dark flash in the fixture should leave the text treatment alone.
+      await projector.evaluate(() => {
+        const text = document.querySelector<HTMLElement>("[data-countdown-overlay] .tabular-nums")!;
+        const changes: string[] = [];
+        Object.assign(window, { contrastChanges: changes });
+        new MutationObserver(() => {
+          changes.push(getComputedStyle(text).color);
+        }).observe(text, { attributes: true, attributeFilter: ["style"] });
+      });
+      await expect(timer).toHaveCSS("color", "rgb(255, 255, 255)", { timeout: 8000 });
+      const changes = await projector.evaluate(() => (window as unknown as { contrastChanges: string[] }).contrastChanges);
+      expect(changes).toEqual(["rgb(255, 255, 255)"]);
+      await expect(timer).toHaveText(/^01:\d\d$/);
     });
-    await expect(timer).toHaveCSS("color", "rgb(255, 255, 255)", { timeout: 8000 });
-    const changes = await projector.evaluate(() => (window as unknown as { contrastChanges: string[] }).contrastChanges);
-    expect(changes).toEqual(["rgb(255, 255, 255)"]);
-    await expect(timer).toHaveText(/^01:\d\d$/);
-  });
+  }
 });

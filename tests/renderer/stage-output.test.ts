@@ -292,3 +292,28 @@ describe("the stage panel's controls", () => {
     expect(stage(NO_CURSOR, null, { ...NO_CONTROLS, settings: { ...DEFAULT_SETTINGS, "stage.textSize": "large" } }).textScale).toBe(1.25);
   });
 });
+
+test("hidden Scripture keeps the backdrop and musician cues, while mirrors follow covers and text", () => {
+  const store = useProjectionStore.getState();
+  store.setBibleStyle({ ...store.bibleStyle, background: { kind: "image", assetId: 42, fit: "cover" } });
+  store.setBase({ kind: "bible", text: "uno", reference: "Juan 3:1", versionLabel: "RV",
+    parallel: { text: "one", reference: "John 3:1", versionLabel: "KJV" } });
+  const cursor = { verses: [verse(1, "uno"), verse(2, "dos")], currentVerseIndex: 0 };
+  const mirror = { ...NO_CONTROLS, settings: { ...DEFAULT_SETTINGS, "stage.mirror": true } };
+  store.setLyricsHidden(true);
+  expect(stage(cursor, null, mirror).current).toMatchObject({
+    kind: "bible", text: "", reference: "", versionLabel: null, parallel: null, backgroundUrl: "worship://asset/42",
+  });
+  expect(stage(cursor)).toMatchObject({ current: { text: "uno" }, next: { text: "dos" } });
+  store.setOverlay("black");
+  expect(stage(cursor).current.kind).toBe("black");
+  store.setOverlay("logo");
+  expect(stage(cursor, null, mirror).current.kind).toBe("logo");
+  store.setOverlay("none");
+  expect(stage(cursor, null, mirror).current).toMatchObject({ text: "" });
+  store.setLyricsHidden(false);
+  expect(stage(cursor, null, mirror).current).toMatchObject({ text: "uno", parallel: { text: "one" } });
+  store.setLyricsHidden(true);
+  liveSong(1);
+  expect(selectOutput(useProjectionStore.getState())).toMatchObject({ lines: ["uno"] });
+});

@@ -11,6 +11,10 @@ const es = {
     controlRecoveryFailed:
       "La ventana de control se cerró por un error y no se pudo recuperar. Lo que está al aire sigue igual: reiniciá la app cuando puedas.",
   },
+  focusBible: "Ir al buscador de la Biblia",
+  toggleText: "Ocultar o mostrar letra o versículos",
+  hideText: "OCULTAR TEXTO",
+  showText: "MOSTRAR TEXTO",
   layout: { liveFocus: "Foco en vivo", resizeColumns: "Redimensionar columnas" },
   help: {
     title: "Ayuda",
@@ -20,7 +24,7 @@ const es = {
       stepLive: "Mueve lo que está en vivo",
       space: "Pausa/reanuda el avance automático",
       delete: "Quita lo seleccionado",
-      songJump: "Canción en vivo: 1–9 estrofa · C coro · P puente · F final · I intro · R precoro · T letra",
+      songJump: "Canción en vivo: 1–9 estrofa · C coro · P puente · F final · I intro · R precoro",
     },
   },
   header: {
@@ -920,7 +924,7 @@ const es = {
     takeOffAir: "Sacar del aire",
     backToPrevious: "Volver atrás",
     clickHint: "Clic: manda esto al proyector",
-    keyboardHints: "Enter: enviar · ←/→: en vivo · ↑/↓: preview · B/L: tapar",
+    keyboardHints: "Enter: enviar · ←/→: en vivo · ↑/↓: preview · B/L: tapar · T: texto",
     title: "EN VIVO",
     disconnected: "Sin pantalla",
     screenLost: "Pantalla desconectada",

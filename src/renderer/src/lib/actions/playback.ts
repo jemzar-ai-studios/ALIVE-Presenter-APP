@@ -8,7 +8,7 @@ import { bibleVersionLabel, useBibleStore } from "@renderer/stores/bible.store";
 import { useAudioStore, nextAssetTrack, type LiveAudioTrack } from "@renderer/stores/audio.store";
 import { findScene, useUtilityStore } from "@renderer/stores/utility.store";
 import { notifyManualNavigation, restartDeck } from "@renderer/effects/deck-autoplay";
-import { handLiveItemToTab, projectVerse, recordLiveVerse, scheduleItemParallel } from "@renderer/lib/actions/bible";
+import { handLiveItemToTab, projectVerse, scheduleItemParallel } from "@renderer/lib/actions/bible";
 import { previewReachedEnd, stopPreviewPlayback } from "@renderer/lib/actions/preview-playback";
 import {
   dropSentPreview,
@@ -388,10 +388,10 @@ export function jumpSong(target: SongJumpTarget, direction: 1 | -1): boolean {
   return true;
 }
 
-/** T: the live song's lyrics off the projector — its background stays — or back. */
+/** T: song or Scripture text off the projector — its background stays — or back. */
 export function toggleSongLyrics(): void {
   const { base, setLyricsHidden } = useProjectionStore.getState();
-  if (base?.kind !== "song") return;
+  if (base?.kind !== "song" && base?.kind !== "bible") return;
   claimLiveIntent();
   setLyricsHidden(!base.lyricsHidden);
 }
@@ -514,6 +514,7 @@ async function goLiveWithScheduleItem(
       useProjectionStore.getState().beginScene();
       useProjectionStore.getState().setBase({
         kind: "bible",
+        source: { ...item },
         text: item.text,
         reference: item.reference,
         // The row's own version, which may be gone — the FK is `set null`, so
@@ -522,7 +523,6 @@ async function goLiveWithScheduleItem(
         versionLabel: bibleVersionLabel(useBibleStore.getState().versions, item.bibleVersionId),
         parallel,
       });
-      recordLiveVerse(item);
       useProjectionStore.getState().setOverlay("none");
       const { bibleBookId, chapter, verseFrom, verseTo } = item;
       if (bibleBookId !== null && chapter !== null && verseFrom !== null) {

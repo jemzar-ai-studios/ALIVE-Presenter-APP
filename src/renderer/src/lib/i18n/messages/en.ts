@@ -10,6 +10,10 @@ const en: Messages = {
     controlRecoveryFailed:
       "The control window closed because of an error and could not come back. What is live goes on as it is: restart the app when you can.",
   },
+  focusBible: "Focus Bible search",
+  toggleText: "Hide or show song or Bible text",
+  hideText: "HIDE TEXT",
+  showText: "SHOW TEXT",
   layout: { liveFocus: "Live focus", resizeColumns: "Resize columns" },
   help: {
     title: "Help",
@@ -19,7 +23,7 @@ const en: Messages = {
       stepLive: "Moves what is live",
       space: "Pauses/resumes automatic advance",
       delete: "Removes the selection",
-      songJump: "Live song: 1–9 verse · C chorus · P bridge · F ending · I intro · R pre-chorus · T lyrics",
+      songJump: "Live song: 1–9 verse · C chorus · P bridge · F ending · I intro · R pre-chorus",
     },
   },
   header: {
@@ -913,7 +917,7 @@ const en: Messages = {
     takeOffAir: "Take off air",
     backToPrevious: "Back to previous",
     clickHint: "Click: sends this to the projector",
-    keyboardHints: "Enter: send · ←/→: live · ↑/↓: preview · B/L: cover",
+    keyboardHints: "Enter: send · ←/→: live · ↑/↓: preview · B/L: cover · T: text",
     title: "Live",
     disconnected: "Projector off",
     screenLost: "Screen unplugged",

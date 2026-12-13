@@ -49,8 +49,9 @@ const TAB_ID_BASE = "resources";
  * each tab's own row picks which one. The four media tabs that used to live
  * here are unchanged underneath — they moved, they were not rewritten.
  */
-export function ResourcePanel() {
+export function ResourcePanel({ onReveal }: { onReveal?: () => void }) {
   const t = useT();
+  const [focusRequest, setFocusRequest] = useState(0);
   const [tab, setTab] = useState<ResourceTab>("bible");
   // Tabs are mounted on first visit and never unmounted again (they are
   // hidden, not removed — see `TabPanel`). Unmounting threw away the scroll
@@ -81,6 +82,16 @@ export function ResourcePanel() {
     if (value === "songs") markFirstStep("song");
   }
 
+  useEffect(() => {
+    function focusSearch() {
+      onReveal?.();
+      show("bible");
+      setFocusRequest((n) => n + 1);
+    }
+    window.addEventListener("alive:focus-bible", focusSearch);
+    return () => window.removeEventListener("alive:focus-bible", focusSearch);
+  });
+
   // «Recuperar» after a crash: the tab whose panel holds the editor it opens, mounted if never visited (DU-1).
   const recovering = useEditorRecovery((s) => s.queue[0]?.editor ?? null);
   useEffect(() => {
@@ -102,7 +113,7 @@ export function ResourcePanel() {
         {TAB_ORDER.filter((value) => visited.includes(value)).map((value) => (
           <TabPanel active={value === tab} idBase={TAB_ID_BASE} key={value} value={value}>
             {value === "bible" ? (
-              <BibleTab />
+              <BibleTab focusRequest={focusRequest} />
             ) : value === "songs" ? (
               <SongsTab />
             ) : value === "media" ? (

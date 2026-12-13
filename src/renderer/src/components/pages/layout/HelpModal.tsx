@@ -36,7 +36,9 @@ export function HelpModal({ onOpenChange, onOpenGuide, open }: HelpModalProps) {
     { keys: "L", label: t("footerHints.logo") },
     { keys: t("keys.space"), label: t("help.keys.space") },
     { keys: t("keys.delete"), label: t("help.keys.delete") },
-    { keys: "1–9 · C · P · F · I · R · T", label: t("help.keys.songJump") },
+    { keys: "F6", label: t("focusBible") },
+    { keys: "T", label: t("toggleText") },
+    { keys: "1–9 · C · P · F · I · R", label: t("help.keys.songJump") },
   ];
   const needle = query.trim().toLowerCase();
   const shown = needle

@@ -276,7 +276,7 @@ export type ProjectionStoreState = {
     language?: SongLanguage,
   ) => void;
   /** Moves within the live song — a slide of the order (1-based, clamped) or
-   *  a detour off it. A cut, like a verse, and it shows the lyrics again. */
+   *  a detour off it. A cut that preserves text visibility. */
   setSongPosition: (position: SongPosition) => void;
   /** T: only the theme's background on the projector, or the lyrics back. */
   setLyricsHidden: (hidden: boolean) => void;
@@ -518,6 +518,15 @@ export const useProjectionStore = create<ProjectionStoreState>()(
 
     setBase: (base) =>
       set((state) => {
+        // Hidden words belong to one song or one chapter, never the next presentation.
+        const previous = state.base;
+        if (previous?.kind === "bible" && base?.kind === "bible" && previous.lyricsHidden &&
+            previous.source?.bibleBookId != null && previous.source.chapter != null &&
+            previous.source.bibleBookId === base.source?.bibleBookId && previous.source.chapter === base.source.chapter) {
+          base = { ...base, lyricsHidden: true };
+        } else if (previous?.kind === "song" && base?.kind === "song" && previous.songId === base.songId && previous.lyricsHidden) {
+          base = { ...base, lyricsHidden: true };
+        }
         const next = {
           base,
           videoPaused: false,
@@ -676,8 +685,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
         const slideIndex = clamp(position.slideIndex, 1, Math.max(1, base.song.slides.length));
         const same =
           slideIndex === base.slideIndex &&
-          JSON.stringify(position.detour) === JSON.stringify(base.detour) &&
-          !base.lyricsHidden;
+          JSON.stringify(position.detour) === JSON.stringify(base.detour);
         return same
           ? state
           : {
@@ -685,7 +693,6 @@ export const useProjectionStore = create<ProjectionStoreState>()(
                 ...base,
                 slideIndex,
                 detour: position.detour,
-                lyricsHidden: false,
                 enterSeq: base.enterSeq + 1,
               },
             };
@@ -694,7 +701,7 @@ export const useProjectionStore = create<ProjectionStoreState>()(
     setLyricsHidden: (hidden) =>
       set((state) => {
         const { base } = state;
-        if (base?.kind !== "song" || base.lyricsHidden === hidden) return state;
+        if ((base?.kind !== "song" && base?.kind !== "bible") || !!base.lyricsHidden === hidden) return state;
         return { base: { ...base, lyricsHidden: hidden } };
       }),
 
@@ -1024,7 +1031,10 @@ function selectOutputWithoutUnderlay(state: ProjectionStoreState): ProjectionOut
       // Shared with the PREVIEW monitor's own output, for the same reason a
       // time scene's is: two translations of one verse are two chances for a
       // monitor to disagree with the projector.
-      return bibleOutputFor(state.base, state.bibleStyle);
+      return bibleOutputFor(
+        state.base.lyricsHidden ? { text: "", reference: "", versionLabel: null } : state.base,
+        state.bibleStyle,
+      );
     case "utility":
       // Shared with the PREVIEW monitor's own output, so the two can never
       // translate the same scene differently.

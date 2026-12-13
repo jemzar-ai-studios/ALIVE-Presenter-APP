@@ -17,22 +17,18 @@ import { api } from "@renderer/lib/api";
 import type { DraggedVerse } from "@renderer/lib/dnd";
 import { canonAbbrev } from "@shared/bible-canon";
 import type { BibleSearchHit } from "@shared/types/bible";
-import type { BaseContent, BibleParallel } from "@shared/types/projection";
+import type { BibleParallel } from "@shared/types/projection";
 import type { ProgramItemDTO } from "@shared/types/program";
 
 export type BibleScheduleItem = Extract<ProgramItemDTO, { kind: "bible" }>;
 /** Where a passage is: what `scheduleItemParallel` reads of a row, or of the Bible tab's verse. */
 type PassageSource = Pick<BibleScheduleItem, "bibleVersionId" | "bibleBookId" | "chapter" | "verseFrom" | "verseTo">;
 
-/** The verse on air and where it came from, so a parallel chosen while it is live reaches it
- *  (`chooseParallelVersion`). Stale as soon as anything else goes live: `base` is compared by identity. */
-let liveVerse: { base: BaseContent; source: PassageSource } | null = null;
 let parallelChoice = 0;
 
-/** Called right after a verse goes live, with where it came from. */
-export function recordLiveVerse(source: PassageSource): void {
+function liveSource() {
   const { base } = useProjectionStore.getState();
-  liveVerse = base?.kind === "bible" ? { base, source } : null;
+  return base?.kind === "bible" ? base.source : undefined;
 }
 
 /**
@@ -43,12 +39,11 @@ export function recordLiveVerse(source: PassageSource): void {
 export async function chooseParallelVersion(versionId: number | null): Promise<void> {
   const choice = ++parallelChoice;
   await useBibleStore.getState().setParallelVersion(versionId);
-  const live = liveVerse;
-  if (live === null || useProjectionStore.getState().base !== live.base) return;
-  const parallel = await scheduleItemParallel(live.source);
-  if (choice !== parallelChoice || useProjectionStore.getState().base !== live.base) return;
+  const source = liveSource();
+  if (!source || choice !== parallelChoice) return;
+  const parallel = await scheduleItemParallel(source);
+  if (choice !== parallelChoice || liveSource() !== source) return;
   useProjectionStore.getState().setLiveParallel(parallel);
-  recordLiveVerse(live.source);
 }
 
 /**
@@ -116,13 +111,9 @@ export function projectVerse(index: number): void {
       `${verse.bookName} ${verse.chapter}`,
     );
   }
-  useProjectionStore.getState().setBase({ kind: "bible", text: verse.text, reference, versionLabel, parallel });
-  recordLiveVerse({
-    bibleVersionId: versionId,
-    bibleBookId: bookId,
-    chapter,
-    verseFrom: verse.verse,
-    verseTo: verse.verse,
+  useProjectionStore.getState().setBase({
+    kind: "bible", text: verse.text, reference, versionLabel, parallel,
+    source: { bibleVersionId: versionId, bibleBookId: bookId, chapter, verseFrom: verse.verse, verseTo: verse.verse },
   });
   setCurrentVerseIndex(index);
   if (bookId !== null && chapter !== null) recordRecent(bookId, chapter, verse.verse, verse.verse);

@@ -45,6 +45,7 @@ export default function globalSetup(): void {
   run("-f", "lavfi", "-i", "color=c=white:size=320x180:rate=25:duration=9",
     "-vf", "drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='between(t,2,2.16)+gte(t,4)'",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", out("contrast-motion.mp4"));
+  run("-i", out("contrast-motion.mp4"), "-c:v", "mpeg4", "-vtag", "xvid", out("contrast-motion.avi"));
   // Converted, quickly.
   run(...picture("640x360", 6), ...tone(6), "-shortest", "-c:v", "mpeg4", "-vtag", "xvid", "-c:a", "libmp3lame", out("clip-xvid.avi"));
   // The same, its video named after a codec nobody has: the engine plays its sound and can't draw a frame.

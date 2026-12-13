@@ -10,6 +10,10 @@ const pt: Messages = {
     controlRecoveryFailed:
       "A janela de controle fechou por um erro e não conseguiu voltar. O que está no ar continua como está: reinicie o app quando puder.",
   },
+  focusBible: "Focar a busca bíblica",
+  toggleText: "Ocultar ou mostrar letra ou versículos",
+  hideText: "OCULTAR TEXTO",
+  showText: "MOSTRAR TEXTO",
   layout: { liveFocus: "Foco ao vivo", resizeColumns: "Redimensionar colunas" },
   help: {
     title: "Ajuda",
@@ -19,7 +23,7 @@ const pt: Messages = {
       stepLive: "Move o que está ao vivo",
       space: "Pausa/retoma o avanço automático",
       delete: "Remove a seleção",
-      songJump: "Música ao vivo: 1–9 verso · C refrão · P ponte · F final · I intro · R pré-refrão · T letra",
+      songJump: "Música ao vivo: 1–9 verso · C refrão · P ponte · F final · I intro · R pré-refrão",
     },
   },
   header: {
@@ -914,7 +918,7 @@ const pt: Messages = {
     takeOffAir: "Tirar do ar",
     backToPrevious: "Voltar atrás",
     clickHint: "Clique: envia isto ao projetor",
-    keyboardHints: "Enter: enviar · ←/→: ao vivo · ↑/↓: preview · B/L: cobrir",
+    keyboardHints: "Enter: enviar · ←/→: ao vivo · ↑/↓: preview · B/L: cobrir · T: texto",
     title: "Ao vivo",
     disconnected: "Sem tela",
     screenLost: "Tela desconectada",
@@ -1689,7 +1693,7 @@ const pt: Messages = {
         previewLevel: "Se o Preview toca numa saída diferente da do Ao vivo (fones de ouvido, por exemplo), o volume dele fica como você deixou de um item para o outro. Na mesma saída ele continua começando sem som.",
         pathRow: "O balão com o caminho do arquivo aparece em toda a linha do roteiro, não só sobre o nome.",
         linuxOutput: "No Linux, o menu de saídas de som mostra qual é a do sistema, e o aviso de Preview e Ao vivo na mesma saída agora funciona.",
-        stageLyrics: "No palco, a visualização «Músicos» mostra as músicas e os versículos como letra grande: em cima o que se canta, embaixo e menor o que vem depois, e no rodapé a contagem, a hora e em que parte estão («2/12» ou a referência). As apresentações e os vídeos aparecem maiores.",
+        stageLyrics: "No palco, a visualização “Músicos” mostra as músicas e os versículos como letra grande: em cima o que se canta, embaixo e menor o que vem depois, e no rodapé a contagem, a hora e em que parte estão (“2/12” ou a referência). As apresentações e os vídeos aparecem maiores.",
       },
     },
   },

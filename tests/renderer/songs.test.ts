@@ -120,12 +120,14 @@ describe("a live song", () => {
 });
 
 describe("jumps and hidden lyrics on the projector", () => {
-  test("T leaves only the background, and moving shows the lyrics again — never a new scene", () => {
+  test("T leaves only the background, through navigation until explicitly restored — never a new scene", () => {
     goLive(song(LYRICS));
     const epoch = selectOutput(useProjectionStore.getState()).transition.epoch;
     useProjectionStore.getState().setLyricsHidden(true);
     expect(selectOutput(useProjectionStore.getState())).toMatchObject({ kind: "song", lines: [] });
     useProjectionStore.getState().setSongPosition({ slideIndex: 2, detour: null });
+    expect(selectOutput(useProjectionStore.getState())).toMatchObject({ lines: [] });
+    useProjectionStore.getState().setLyricsHidden(false);
     expect(selectOutput(useProjectionStore.getState())).toMatchObject({ lines: ["dos"] });
     expect(selectOutput(useProjectionStore.getState()).transition.epoch).toBe(epoch);
   });

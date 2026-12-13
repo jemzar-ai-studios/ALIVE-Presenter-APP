@@ -144,6 +144,7 @@ const ACTIONS: Record<string, () => void> = {
   l: logo,
   L: logo,
   // The stage panel's message field (owner, 2026-11-13), unfolding the panel first.
+  F6: () => window.dispatchEvent(new Event("alive:focus-bible")),
   m: stageMessageKey,
   M: stageMessageKey,
   Enter: () => void goLive(),
@@ -185,6 +186,10 @@ function runShortcut(key: string, repeat: boolean, shift = false, code = ""): bo
   }
   if (key === "ArrowUp" || key === "ArrowDown") {
     advancePreview(key === "ArrowDown" ? 1 : -1);
+    return true;
+  }
+  if (key.toLowerCase() === "t" && useProjectionStore.getState().base?.kind === "bible") {
+    if (!repeat) toggleSongLyrics();
     return true;
   }
   // Only with a song live: anywhere else these keys are nobody's.
@@ -238,7 +243,7 @@ export function useGlobalShortcuts(suspended: boolean): void {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent): void {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.isComposing || e.metaKey || e.ctrlKey || e.altKey) return;
       // A key a widget already handled is not a shortcut. `Select` answers
       // Enter on its own trigger, which is a button the mouse may have focused,
       // and choosing a Bible version must not also send the preview live.

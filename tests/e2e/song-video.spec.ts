@@ -84,3 +84,20 @@ test("a background Chromium cannot play goes through the media engine", async ({
   // No element of its own: the engine plays it.
   expect(await backgroundVideo(projector)).toBeNull();
 });
+
+test("HIDE TEXT keeps the same video running across song steps until SHOW TEXT", async ({ app: first }) => {
+  const [clip] = await first.addMedia("video", "clip.mp4");
+  const app = await songOverVideo(first, clip!);
+  const projector = await app.projector();
+  await expect.poll(async () => (await backgroundVideo(projector))?.time ?? 0).toBeGreaterThan(0.2);
+  const start = await backgroundVideo(projector);
+  await app.control.getByRole("button", { name: "OCULTAR TEXTO", exact: true }).click({ timeout: 3000 });
+  await expect(projector.getByText("Primera línea")).toBeHidden();
+  await app.control.keyboard.press("ArrowRight");
+  await expect(app.liveColumn()).toContainText("2/2");
+  await expect(projector.getByText("Segunda línea")).toBeHidden();
+  await expect.poll(async () => (await backgroundVideo(projector))?.time ?? 0).toBeGreaterThan(start!.time);
+  expect(await backgroundVideo(projector)).toMatchObject({ id: start!.id, paused: false });
+  await app.control.getByRole("button", { name: "MOSTRAR TEXTO", exact: true }).click();
+  await expect(projector.getByText("Segunda línea")).toBeVisible();
+});

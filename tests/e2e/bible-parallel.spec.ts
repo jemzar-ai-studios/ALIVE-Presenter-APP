@@ -112,3 +112,43 @@ test("«En paralelo» with a version that numbers the chapter otherwise: one col
   await expect(projector.getByText("POI Davide", { exact: false })).toHaveCount(0);
   await expect(app.control.getByRole("status").filter({ hasText: "numera 1 Samuel 24 de otra forma" })).toBeVisible();
 });
+
+test("F6 reveals Bible search and T hides both versions without touching Preview or emergency covers", async ({ app }) => {
+  const { control } = app;
+  await importEnglish(app);
+  await app.openResources("Canciones");
+  await control.getByRole("button", { name: "Foco en vivo" }).click();
+  await control.keyboard.press("F6");
+  const search = control.getByRole("textbox", { name: "Libro, capítulo y versículo…" });
+  await expect(search).toBeFocused({ timeout: 3000 });
+  await search.fill("Juan 3:16");
+  await control.getByRole("listitem").filter({ hasText: /^Juan 3:16$/ }).click();
+  await expect(app.previewColumn()).toContainText(JUAN_3_16);
+  expect(app.hasProjector()).toBe(false);
+  await control.getByRole("button", { name: "En paralelo" }).click();
+  await control.getByRole("menuitemradio", { name: "English" }).click();
+  await expect(app.previewColumn().locator("[data-bible-parallel]")).toContainText(JOHN_3_16);
+  await app.goLive();
+  const room = (await app.projector()).locator("body");
+  await expectSideBySide(room, [JUAN_3_16, JOHN_3_16], ["Juan 3:16", "John 3:16"]);
+  await search.focus();
+  await control.keyboard.type("tbl");
+  await expect(room).toContainText(JOHN_3_16);
+  await control.keyboard.press("Escape");
+  await control.getByRole("button", { name: "OCULTAR TEXTO", exact: true }).click();
+  await expect(room).toHaveText("");
+  await app.electron.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith("index.html"))!.setSize(1000, 700));
+  await expect.poll(() => control.evaluate(() => innerWidth)).toBe(1000);
+  const send = await control.getByRole("button", { name: "EN VIVO", exact: true }).first().boundingBox();
+  const show = await control.getByRole("button", { name: "MOSTRAR TEXTO", exact: true }).boundingBox();
+  expect(show!.x).toBeGreaterThan(send!.x + send!.width);
+  await control.keyboard.press("b");
+  await control.keyboard.press("ArrowRight");
+  await expect(app.liveColumn()).toContainText("Juan 3:17");
+  await expect(control.getByRole("button", { name: "NEGRO", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await control.keyboard.press("b");
+  await expect(room).toHaveText("");
+  await control.keyboard.press("t");
+  await expectSideBySide(room, [JUAN_3_17, JOHN_3_17], ["Juan 3:17", "John 3:17"]);
+});

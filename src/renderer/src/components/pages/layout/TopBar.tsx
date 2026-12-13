@@ -3,7 +3,7 @@ import { useT } from "@renderer/lib/i18n/i18n-provider";
 import { BrandMark, Button, Icon, IconButton, Kbd, Toolbar, Tooltip } from "@renderer/components/ui";
 import { selectOutputMemo, useProjectionStore } from "@renderer/stores/projection.store";
 import { useProgramStore } from "@renderer/stores/program.store";
-import { goLive, setOverlayDirect, toggleOverlay } from "@renderer/lib/actions/playback";
+import { goLive, setOverlayDirect, toggleOverlay, toggleSongLyrics } from "@renderer/lib/actions/playback";
 import { hasUnsavedChanges, newProgram, saveCurrentProgram } from "@renderer/lib/actions/programs";
 import { ConfirmModal } from "@renderer/components/shared/modal";
 import { OperatorGuide } from "@renderer/components/pages/welcome/OperatorGuide";
@@ -40,6 +40,7 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
   // every launch (QA, 2026-11-06).
   const outputKind = useProjectionStore((s) => (s.presentationOpen ? selectOutputMemo(s).kind : null));
   const base = useProjectionStore((s) => s.base);
+  const textBase = base?.kind === "song" || base?.kind === "bible" ? base : null;
   const previewContent = usePreviewContent();
   const timerOverlay = usePreviewTimerOverlay();
   const currentProgramId = useProgramStore((s) => s.currentProgramId);
@@ -153,7 +154,7 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
             </Tooltip>
           ) : null}
           {goLiveDisabled ? (
-            <span className="shrink-0 text-2xs text-subtle">{t("header.goLiveHint")}</span>
+            <span className="min-w-0 text-2xs leading-tight text-subtle">{t("header.goLiveHint")}</span>
           ) : null}
           <Tooltip content={<>{t("footerHints.goLive")}<Kbd>{t("keys.enter")}</Kbd></>}>
             <Button disabled={goLiveDisabled} onClick={() => void goLive()} size="sm" variant="live">
@@ -162,7 +163,19 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
           </Tooltip>
         </div>
 
-        <div className="flex items-center justify-end gap-1.5 px-3">
+        <div className="@container/air flex items-center justify-end gap-1 px-2">
+          {textBase ? (
+            <Button
+              className="shrink-0 px-2 @max-[23rem]/air:px-1 @max-[23rem]/air:text-xs"
+              onClick={toggleSongLyrics}
+              title={t("toggleText") + " (T)"}
+              toggled={!!textBase.lyricsHidden}
+              toggledTone="warning"
+              variant="outline"
+            >
+              {t(textBase.lyricsHidden ? "showText" : "hideText")}
+            </Button>
+          ) : null}
           {base === null ? (
             <span className="min-w-0 truncate text-2xs text-subtle" title={t("header.nothingLiveHint")}>
               {t("header.nothingLiveHint")}
@@ -170,7 +183,7 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
           ) : null}
           <Tooltip content={<>{t("footerHints.logo")}<Kbd>L</Kbd></>}>
             <Button
-              className="w-24 px-2"
+              className="w-24 px-2 @max-[27rem]/air:w-auto @max-[27rem]/air:text-xs @max-[27rem]/air:[&_svg]:hidden"
               // Pressed again it uncovers, like its key (owner, 2026-11-16).
               onClick={() => void toggleOverlay("logo")}
               size="sm"
@@ -183,7 +196,7 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
           </Tooltip>
           <Tooltip content={<>{t("footerHints.black")}<Kbd>B</Kbd></>}>
             <Button
-              className="w-24 px-2"
+              className="w-24 px-2 @max-[27rem]/air:w-auto @max-[27rem]/air:text-xs @max-[27rem]/air:[&_svg]:hidden"
               // Pressed again it uncovers, like its key (owner, 2026-11-16).
               onClick={() => void toggleOverlay("black")}
               size="sm"
@@ -196,7 +209,7 @@ export function TopBar({ liveFocus = false, onOpenPrograms, onOpenSettings, onTo
           </Tooltip>
           <Tooltip content={t("footerHints.live")}>
             <Button
-              className="w-24 px-2"
+              className="w-24 px-2 @max-[27rem]/air:w-auto @max-[27rem]/air:text-xs @max-[27rem]/air:[&_svg]:hidden"
               disabled={base === null}
               onClick={() => void setOverlayDirect("none")}
               size="sm"

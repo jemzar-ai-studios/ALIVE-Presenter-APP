@@ -186,3 +186,19 @@ describe("switching a plate's kind in the editor", () => {
     expect(withKind(bug, "lower-third").style.backgroundOpacity).toBe(DEFAULT_PLATE_STYLE.backgroundOpacity);
   });
 });
+
+test("a hidden reading keeps independent overlays and a new chapter starts visible", () => {
+  const store = useProjectionStore.getState();
+  const verse = { kind: "bible" as const, text: "one", reference: "John 3:1", versionLabel: "KJV",
+    source: { bibleVersionId: 1, bibleBookId: 43, chapter: 3, verseFrom: 1, verseTo: 1 } };
+  store.setBase(verse);
+  store.showPlate(plate());
+  store.setLyricsHidden(true);
+  expect(output()).toMatchObject({ text: "", plates: [{ title: "Juan Pérez" }] });
+  store.setOverlay("black");
+  expect(output()).toMatchObject({ kind: "black", plates: [] });
+  store.setOverlay("none");
+  expect(output()).toMatchObject({ text: "", plates: [{ title: "Juan Pérez" }] });
+  store.setBase({ ...verse, source: { ...verse.source, chapter: 4 }, text: "new", reference: "John 4:1" });
+  expect(output()).toMatchObject({ text: "new", reference: "John 4:1" });
+});
