@@ -1,8 +1,7 @@
-import { execFileSync } from "node:child_process";
-import type { Locator, Page } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { faderToGain } from "../../src/renderer/src/components/ui/fader";
 import { audioStates, expect, moving, test, videoStates, type WorshipApp } from "./support/app";
-import { ffmpegBinary } from "./support/paths";
+import { brightnessDuring } from "./support/brightness";
 
 test("a video goes through PREVIEW before it reaches the projector", async ({ app }) => {
   const [clip] = await app.addMedia("video", "clip.mp4");
@@ -189,29 +188,6 @@ test("the row under PREVIEW and the row under LIVE line up, whatever is on them"
     });
   }
 });
-
-/** The projector's mean brightness, frame by frame, while `action` runs — read
- *  off the compositor (CDP screencast): a stray frame lives between two React
- *  renders, where no DOM probe can see it. */
-async function brightnessDuring(projector: Page, action: () => Promise<void>) {
-  const cdp = await projector.context().newCDPSession(projector);
-  const frames: Buffer[] = [];
-  cdp.on("Page.screencastFrame", ({ data, sessionId }) => {
-    frames.push(Buffer.from(data, "base64"));
-    void cdp.send("Page.screencastFrameAck", { sessionId }).catch(() => undefined);
-  });
-  await cdp.send("Page.startScreencast", { format: "jpeg", maxWidth: 240, maxHeight: 135 });
-  await projector.waitForTimeout(300);
-  const mark = frames.length;
-  await action();
-  await projector.waitForTimeout(900);
-  await cdp.send("Page.stopScreencast");
-  await cdp.detach();
-  // One grey byte per frame: FFmpeg averages each JPEG down to a single pixel.
-  const args = "-hide_banner -loglevel error -f mjpeg -i - -vf scale=1:1:flags=area -f rawvideo -pix_fmt gray -";
-  const luma = [...execFileSync(ffmpegBinary(), args.split(" "), { input: Buffer.concat(frames) })];
-  return { before: luma[mark - 1] ?? 0, during: luma.slice(mark) };
-}
 
 test("NEGRO to LOGO and back over a playing video goes cover to cover: the video never shows in between", async ({ app }) => {
   const [, avi] = await app.addMedia("video", "clip.mp4", "long-xvid.avi");

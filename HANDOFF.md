@@ -1,4 +1,10 @@
-# HANDOFF — for the Windows Ember 1.1 session
+# Windows handoff for Astra · 14 December 2026
+
+Use the [current Windows test instructions](docs/windows-hdmi-test.md) for the operator QoL candidate on `qol/operator-confidence`. Start from the supplied Git bundle. The older installers below predate the white flash fix.
+
+---
+
+## Historical notes from 10 December 2026
 
 _Leave from the Linux Ember session, 2026-12-10. The owner may ask you where the
 test builds are — this file is the answer. paths below are relative to the repo

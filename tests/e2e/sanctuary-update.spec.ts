@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import { crc32, deflateSync } from "node:zlib";
 import type { Page } from "@playwright/test";
 import { expect, relaunch, test, type WorshipApp } from "./support/app";
+import { brightnessDuring } from "./support/brightness";
 import { buildPptx, REL, SLIDE_SIZE } from "./support/pptx";
 
 const SLIDE_COUNT = 70;
@@ -114,20 +115,26 @@ test("a 70-slide picture deck paints the same full frame on projector and Live m
   await app.goLive();
   const projector = await app.projector();
   const projectorModel = projector.locator("[data-slide-model]").last();
-  for (let slide = 1; slide <= SLIDE_COUNT; slide++) {
-    if (slide > 1) await app.control.locator("body").press("ArrowRight");
-    await expect(projectorModel).toHaveAttribute("data-slide-model", new RegExp(`/${slide}/model$`));
-    if ([1, 2, 33, 54, 70].includes(slide)) {
-      if (slide === 1) await expect(() => screenshotStrip(app, projector, slide)).toPass({ timeout: 3000 });
-      else await screenshotStrip(app, projector, slide);
-      await screenshotStrip(app, app.control, slide);
-      samples.push(await memory(app, `slide ${slide}`));
+  const { during } = await brightnessDuring(projector, async () => {
+    for (let slide = 1; slide <= SLIDE_COUNT; slide++) {
+      if (slide > 1) await app.control.locator("body").press("ArrowRight");
+      await expect(projectorModel).toHaveAttribute("data-slide-model", new RegExp(`/${slide}/model$`));
+      if ([1, 2, 33, 54, 70].includes(slide)) {
+        if (slide === 1) await expect(() => screenshotStrip(app, projector, slide)).toPass({ timeout: 3000 });
+        else await screenshotStrip(app, projector, slide);
+        await screenshotStrip(app, app.control, slide);
+        samples.push(await memory(app, `slide ${slide}`));
+      }
     }
-  }
-  for (let i = 0; i < 14; i++) await app.control.locator("body").press("ArrowLeft");
-  for (let i = 0; i < 10; i++) await app.control.locator("body").press("ArrowRight");
-  await screenshotStrip(app, projector, 66);
-  await screenshotStrip(app, app.control, 66);
+    for (let i = 0; i < 14; i++) await app.control.locator("body").press("ArrowLeft");
+    for (let i = 0; i < 10; i++) await app.control.locator("body").press("ArrowRight");
+    await screenshotStrip(app, projector, 66);
+    await screenshotStrip(app, app.control, 66);
+  });
+  // No slide in this deck is white. Check the frames between the settled screenshots too.
+  console.log(`FIELD_BRIGHTNESS frames=${during.length} peak=${Math.max(...during)}`);
+  expect(during.length).toBeGreaterThan(5);
+  expect(Math.max(...during), "white flash during PowerPoint navigation").toBeLessThan(210);
   await app.previewFile("Presentaciones", "deck");
   await expect(app.previewColumn().locator('img[src^="worship://deck/"]').first()).toBeVisible();
   await app.goLive();

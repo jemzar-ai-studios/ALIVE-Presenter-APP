@@ -53,9 +53,11 @@ Use BLACK or LOGO to cover the projector, including from an open editor. The B a
 
 On Linux and Windows the in-window menu bar is gone (the top bar you see is the app's own); text fields still copy and paste as usual. On macOS the system menu bar remains.
 
+**HDMI on Linux.** We tested a 70-slide PowerPoint deck on an HP monitor over HDMI. The current Linux download can flash white during rapid slide changes. The [corrected development build passed the monitor retest](docs/release-notes-v1.0.1-hardening.md#linux-hdmi-retest). The fix is still unreleased.
+
 ## What changed in v1.0.1
 
-This update improves PowerPoint image rendering, timer placement and overlays, Preview and Live text contrast, display controls, and Simple Lyrics navigation. The PPTX fix passed automated checks on Windows. **Physical HDMI and projector verification remains pending.** [Read the v1.0.1 release notes](docs/release-notes-v1.0.1.md).
+This update improves PowerPoint image rendering, timer placement and overlays, Preview and Live text contrast, display controls, and Simple Lyrics navigation. The PPTX fix passed automated checks on Windows. [Read the v1.0.1 release notes](docs/release-notes-v1.0.1.md).
 
 ## Develop and contribute
 
