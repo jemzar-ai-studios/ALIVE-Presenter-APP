@@ -1,6 +1,6 @@
 {
   "name": "alive-presenter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Free and open-source church presentation software: slides, video, Bible and timers on a second screen.",
   "main": "./out/main/index.js",
   "author": "Nicolas Amorosi",
@@ -76,7 +76,7 @@
   "build": {
     "appId": "org.alivechurch.presenter",
     "productName": "ALIVE Presenter",
-    "buildVersion": "1.0.1.1",
+    "buildVersion": "1.0.2.0",
     "artifactName": "ALIVE-Presenter-${version}-${os}-${arch}.${ext}",
     "asar": true,
     "asarUnpack": [

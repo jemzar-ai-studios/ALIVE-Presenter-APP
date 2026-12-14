@@ -51,12 +51,20 @@ This is the Phase 1-to-5 hardening update from the Impeccable review: the runnin
 
 Unit suite: 1529 passed, 1 pre-existing failure at HEAD (Portuguese quote-rule test for `whatsNew.done.also.stageLyrics`), 22 skipped. Typecheck and lint clean. End-to-end on Linux: 402 passed, 1 failed, 46 skipped — the sanctuary contrast spec's engine-video canvas for its mp4 fixture on Linux (the identical assertion passes in ministry-workflow on the same machine); flagged for a Mac confirmation run, as that suite's home platform is macOS and CI never runs E2E. The Windows packaged build was tested by the owner on Windows.
 
-## Linux HDMI retest
+## HDMI monitor tests
 
-On 14 December 2026 we tested an unreleased Linux build on an HP V22v G5 monitor connected by HDMI at 1920 × 1080 and 60 Hz. The operator controls stayed on the laptop screen.
+On 14 December 2026 the operator confirmed clean rapid slide changes on an HP V22v G5 monitor over HDMI at 1920 × 1080 and 60 Hz using Windows 11 and Linux Mint. These results cover the development candidate `26b42c52` with the desktop extended and the operator controls on the laptop.
 
-The operator spotted occasional white flashes during fast PowerPoint navigation. A new frame check reproduced the problem in both the original candidate and the published Linux hardening package on a virtual display. The current download still contains this issue.
+### Linux HDMI retest
+
+The operator spotted occasional white flashes during fast PowerPoint navigation. A new frame check reproduced the problem in both the original candidate and the published Linux hardening package on a virtual display. The v1.0.1-hardening Linux package still contains this issue.
 
 The corrected candidate keeps the previous full-slide photo visible until the next photo paints. In two HDMI runs we advanced through 70 picture slides, stepped back 14 and forward 10, then opened a PDF. We found no white flashes in 1,684 samples of the projection window. The operator watched the second run on the HP and confirmed clean slide changes.
 
-This retest covers the Linux candidate on one monitor. Windows testing of this change, a physical projector, mixed scaling, cable reconnection and the interactive Windows installer remain open.
+### Windows HDMI retest
+
+The packaged Windows app passed three rapid runs with the same 70-slide deck. All 351 sampled frames stayed below the brightness threshold. The operator also confirmed the picture on both displays during a separate replay.
+
+Windows unit tests recorded 1,551 passes and 22 skips. Of 15 additional packaged workflow tests, 14 passed. The F6 test failed twice because it requested a 1,000-pixel outer window and expected 1,000 pixels inside. Windows provided 984. A separate check requesting a 1,000-pixel content area passed on the same package.
+
+Windows detected the cable removal and the app hid the projection. A USB storage interruption ended the live test before recovery could be confirmed. The simulated reconnect passed. Physical reconnect recovery, mixed scaling, a physical projector and the interactive installer remain unverified. The offline check used simulated network loss.

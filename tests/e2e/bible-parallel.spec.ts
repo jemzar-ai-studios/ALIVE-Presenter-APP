@@ -137,8 +137,9 @@ test("F6 reveals Bible search and T hides both versions without touching Preview
   await control.keyboard.press("Escape");
   await control.getByRole("button", { name: "OCULTAR TEXTO", exact: true }).click();
   await expect(room).toHaveText("");
+  // The Windows frame takes space outside the 1000px workspace under test.
   await app.electron.evaluate(({ BrowserWindow }) =>
-    BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith("index.html"))!.setSize(1000, 700));
+    BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith("index.html"))!.setContentSize(1000, 700));
   await expect.poll(() => control.evaluate(() => innerWidth)).toBe(1000);
   const send = await control.getByRole("button", { name: "EN VIVO", exact: true }).first().boundingBox();
   const show = await control.getByRole("button", { name: "MOSTRAR TEXTO", exact: true }).boundingBox();

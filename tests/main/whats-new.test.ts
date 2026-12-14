@@ -10,3 +10,8 @@ test("legacy profiles see ALIVE release notes once, even with a higher Himnova v
   expect(whatsNewDue("alive:1.0.0")).toBe(true);
   expect(whatsNewDue(LATEST_WHATS_NEW)).toBe(false);
 });
+
+test("the 1.0.2 update shows its notes even after the hardening update", () => {
+  expect(whatsNewDue("alive:1.0.1.1")).toBe(true);
+  expect(whatsNewDue("alive:1.0.2")).toBe(false);
+});

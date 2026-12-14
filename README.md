@@ -12,20 +12,20 @@ Present worship lyrics, Scripture, PowerPoint and PDF slides, images, video, aud
 
 ## Download
 
-Release **v1.0.1-hardening** (Windows and Linux x64):
+Release **v1.0.2** (Windows and Linux x64):
 
 | Platform | File |
 | --- | --- |
-| Windows 10 or 11 (64-bit) installer | [Download installer](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-win-x64.exe) |
-| Linux AppImage (portable) | [Download AppImage](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-linux-x86_64.AppImage) |
-| Linux .deb (Debian/Ubuntu) | [Download .deb](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/ALIVE-Presenter-1.0.1-linux-amd64.deb) |
-| SHA-256 checksums | [Download SHA256SUMS.txt](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.1-hardening/SHA256SUMS.txt) |
+| Windows 10 or 11 (64-bit) installer | [Download installer](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.2/ALIVE-Presenter-1.0.2-win-x64.exe) |
+| Linux AppImage (portable) | [Download AppImage](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.2/ALIVE-Presenter-1.0.2-linux-x86_64.AppImage) |
+| Linux .deb (Debian/Ubuntu) | [Download .deb](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.2/ALIVE-Presenter-1.0.2-linux-amd64.deb) |
+| SHA-256 checksums | [Download SHA256SUMS.txt](https://github.com/jemzar-ai-studios/ALIVE-Presenter-APP/releases/download/v1.0.2/SHA256SUMS.txt) |
 
 ### Install and set up projection
 
-**Windows:** run the installer and follow its prompts. The installer is **unsigned**, so Windows SmartScreen may show an unknown publisher warning. If the SHA-256 from `SHA256SUMS.txt` matches (PowerShell: `Get-FileHash -Algorithm SHA256 .\ALIVE-Presenter-1.0.1-win-x64.exe`), choose **More info → Run anyway**.
+**Windows:** run the installer and follow its prompts. The installer is **unsigned**, so Windows SmartScreen may show an unknown publisher warning. If the SHA-256 from `SHA256SUMS.txt` matches (PowerShell: `Get-FileHash -Algorithm SHA256 .\ALIVE-Presenter-1.0.2-win-x64.exe`), choose **More info → Run anyway**.
 
-**Linux:** for the AppImage, make it executable and run it (`chmod +x ALIVE-Presenter-1.0.1-linux-x86_64.AppImage` then `./ALIVE-Presenter-1.0.1-linux-x86_64.AppImage`); no install needed. Or install the package: `sudo dpkg -i ALIVE-Presenter-1.0.1-linux-amd64.deb`.
+**Linux:** for the AppImage, make it executable and run it (`chmod +x ALIVE-Presenter-1.0.2-linux-x86_64.AppImage` then `./ALIVE-Presenter-1.0.2-linux-x86_64.AppImage`); no install needed. Or install the package: `sudo dpkg -i ALIVE-Presenter-1.0.2-linux-amd64.deb`.
 
 Connect your second display (**Extend** on Windows; your display manager's extend mode on Linux), then choose the display in **Settings → Screens**. Select an item, check it in **Preview**, then choose **Go Live**. The offline operator guide is under **Settings → About**, and the **?** button in the top bar opens help with a searchable shortcut table.
 
@@ -47,13 +47,17 @@ These screenshots come from the packaged v1.0.1-hardening Linux application, usi
 
 ![Philippians 2:5 on the Live monitor and a sermon title slide cued in Preview](docs/screenshots/alive/scripture-sermon.png)
 
+## What changed in v1.0.2
+
+Press **T** to hide lyrics or Scripture while a video keeps playing. Use **F6** to cue a passage while continuing to advance the one on screen. **Low power** reduces motion on the Live monitor and regular stage. The song editor shows how many saved schedules use a song. **Check service** flags missing files and lists the media to copy alongside a backup.
+
+This update also fixes a white flash during rapid changes between full-slide PowerPoint photos. The operator confirmed clean changes on an HP HDMI monitor on Windows and Linux. [Read the release notes and verification details](docs/release-notes-v1.0.2.md).
+
 ## What changed in v1.0.1-hardening
 
 Use BLACK or LOGO to cover the projector, including from an open editor. The B and L shortcuts pause while you type in a text field. **Back to previous** in the Live header restores the previous item, repeated sends of the same pending deck are ignored, and **Clear** asks before emptying the schedule. Lists support keyboard navigation, live items carry a LIVE label, and failed Bible searches and saves can be retried. The app remembers column sizes and offers Live focus, a collapsible sound strip, grouped Settings, and searchable help under **?**. [Read the v1.0.1-hardening release notes](docs/release-notes-v1.0.1-hardening.md).
 
 On Linux and Windows the in-window menu bar is gone (the top bar you see is the app's own); text fields still copy and paste as usual. On macOS the system menu bar remains.
-
-**HDMI on Linux.** We tested a 70-slide PowerPoint deck on an HP monitor over HDMI. The current Linux download can flash white during rapid slide changes. The [corrected development build passed the monitor retest](docs/release-notes-v1.0.1-hardening.md#linux-hdmi-retest). The fix is still unreleased.
 
 ## What changed in v1.0.1
 

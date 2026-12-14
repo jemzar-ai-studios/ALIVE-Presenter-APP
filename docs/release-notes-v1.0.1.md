@@ -21,6 +21,6 @@ See the [installation and checksum instructions](https://github.com/andresjemzar
 
 ## Verification status
 
-The PPTX rendering fix passed automated Windows checks with a generated 70-slide image deck, including rapid navigation, the Live monitor and a local projector window. External display placement and reconnect were exercised with a simulated display role. A [later Linux development build was tested on an HDMI monitor](release-notes-v1.0.1-hardening.md#linux-hdmi-retest). A physical projector, mixed scaling and cable reconnection remain untested. The installer was verified by extracting and comparing its payload. The interactive install wizard remains unverified.
+The PPTX rendering fix passed automated Windows checks with a generated 70-slide image deck, including rapid navigation, the Live monitor and a local projector window. External display placement and reconnect were exercised with a simulated display role. A [later candidate passed HDMI monitor tests on Windows and Linux](release-notes-v1.0.1-hardening.md#hdmi-monitor-tests). A physical projector, mixed scaling and recovery after reconnecting the cable remain unverified. The installer was verified by extracting and comparing its payload. The interactive install wizard remains unverified.
 
 The [tagged source](https://github.com/andresjemzar-source/ALIVE-Presenter/tree/v1.0.1) includes license notices and the [Bible editions' redistribution terms and attribution](https://github.com/andresjemzar-source/ALIVE-Presenter/blob/v1.0.1/resources/bibles/NOTICE.txt).

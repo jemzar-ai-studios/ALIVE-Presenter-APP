@@ -28,16 +28,14 @@ export function WhatsNewScreen() {
     >
       <StepLayout subtitle={t("alive.foundation")} title={`ALIVE Presenter v${__APP_VERSION__}`}>
         <ul className="flex list-disc flex-col gap-3 pl-5 text-sm">
-          <li>{t("alive.displayRelease")}</li>
-          <li>{t("alive.lyricsNavigationRelease")}</li>
-          <li>{t("alive.countdownRelease")}</li>
-          <li>{t("alive.contrastRelease")}</li>
-          <li>{t("alive.guideRelease")}</li>
-          <li>{t("alive.safetyRelease")}</li>
-          <li>{t("alive.helpRelease")}</li>
-          <li>{t("alive.layoutRelease")}</li>
-          <li>{t("alive.keyboardRelease")}</li>
-          <li>{t("alive.searchRelease")}</li>
+          <li>{t("alive.release.text")}</li>
+          <li>{t("alive.release.search")}</li>
+          <li>{t("alive.release.live")}</li>
+          <li>{t("alive.release.power")}</li>
+          <li>{t("alive.release.shared")}</li>
+          <li>{t("alive.release.service")}</li>
+          <li>{t("alive.release.files")}</li>
+          <li>{t("alive.release.slides")}</li>
         </ul>
       </StepLayout>
     </GuideScreen>

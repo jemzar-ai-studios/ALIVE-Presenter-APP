@@ -9,7 +9,7 @@ test("a legacy profile keeps its data and sees ALIVE release notes once", async 
   await expect(app.control.getByRole("dialog", { name: "What's new" })).toHaveCount(0);
   const legacy = process.env["WORSHIP_E2E_LEGACY_EXECUTABLE"];
   const legacyVersion = process.env["WORSHIP_E2E_LEGACY_VERSION"] ?? "2.16.0";
-  const legacySeen = legacyVersion === "2.16.0" ? "2.16" : `alive:${legacyVersion}`;
+  const legacySeen = process.env["WORSHIP_E2E_LEGACY_SEEN"] ?? (legacyVersion === "2.16.0" ? "2.16" : `alive:${legacyVersion}`);
   if (legacy) {
     await app.invoke("settings:set", { "ui.whatsNewSeen": legacySeen });
     await app.quit();
@@ -33,9 +33,11 @@ test("a legacy profile keeps its data and sees ALIVE release notes once", async 
 
   const updated = await relaunch(app);
   const release = updated.control.getByRole("dialog", { name: /^What.s new$/i });
-  await expect(release.getByRole("heading", { name: "ALIVE Presenter v1.0.1" })).toBeVisible();
-  await expect(release.getByText(/double-click a row in Preview to send it live/)).toBeVisible();
-  await expect(release.getByText(/Transparent countdowns/)).toBeVisible();
+  await expect(release.getByRole("heading", { name: "ALIVE Presenter v1.0.2" })).toBeVisible();
+  for (const phrase of ["HIDE TEXT", "F6", "John 3:17", "Low power", "Duplicate", "Check service", "external files", "PowerPoint"]) {
+    await expect(release.getByRole("listitem").filter({ hasText: phrase })).toBeVisible();
+  }
+  await release.screenshot({ path: test.info().outputPath("whats-new.png") });
   await release.getByRole("button", { name: "Done", exact: true }).click();
   await expect(release).toBeHidden();
   expect(await updated.invoke("settings:get")).toMatchObject({
@@ -46,10 +48,11 @@ test("a legacy profile keeps its data and sees ALIVE release notes once", async 
 
   await updated.quit();
   const reopened = await relaunch(updated);
+  await expect(reopened.control.getByRole("dialog", { name: /^What.s new$/i })).toHaveCount(0);
   await reopened.control.getByRole("button", { name: "Settings", exact: true }).click();
   const settings = reopened.control.getByRole("dialog", { name: "Settings", exact: true });
   await settings.getByRole("tab", { name: "About", exact: true }).click();
-  await expect(settings.getByText("1.0.1", { exact: true })).toBeVisible();
+  await expect(settings.getByText("1.0.2", { exact: true })).toBeVisible();
   await expect(settings.getByText("Based on Himnova Live v2.16.0", { exact: true })).toBeVisible();
   await expect(settings.getByText("Nicolas Amorosi", { exact: true })).toBeVisible();
   await expect(settings.getByText("GPL-3.0-or-later", { exact: true })).toBeVisible();
@@ -63,5 +66,5 @@ test("a legacy profile keeps its data and sees ALIVE release notes once", async 
   await expect(guide).toBeHidden();
   await expect(settings).toBeVisible();
   await settings.getByRole("button", { name: "See what's new", exact: true }).click();
-  await expect(reopened.control.getByRole("heading", { name: "ALIVE Presenter v1.0.1" })).toBeVisible();
+  await expect(reopened.control.getByRole("heading", { name: "ALIVE Presenter v1.0.2" })).toBeVisible();
 });
